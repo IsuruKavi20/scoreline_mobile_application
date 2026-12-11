@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, Pressable, StyleSheet } from 'react-native';
+import { Animated, Pressable, StyleSheet } from 'react-native';
 
+import { confirmDestructive } from '../../lib/confirm';
 import { haptics } from '../../lib/haptics';
 import { noteDeleted, selectNote } from '../notes/notesSlice';
 import { deletePhoto } from '../notes/photoService';
@@ -46,18 +47,17 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
       return;
     }
     // Notes belong to favourites — warn before removing one that has a note attached.
-    Alert.alert('Remove from favourites?', `Your note and photo for ${team.name} will also be deleted.`, [
-      { text: 'Keep', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => {
-          deletePhoto(userId, note.photoUri);
-          dispatch(noteDeleted(team.id));
-          toggle();
-        },
+    confirmDestructive({
+      title: 'Remove from favourites?',
+      message: `Your note and photo for ${team.name} will also be deleted.`,
+      confirmLabel: 'Remove',
+      cancelLabel: 'Keep',
+      onConfirm: () => {
+        deletePhoto(userId, note.photoUri);
+        dispatch(noteDeleted(team.id));
+        toggle();
       },
-    ]);
+    });
   };
 
   const tint = isFavourite ? colors.accent : onDark ? colors.textOnPrimary : colors.textMuted;

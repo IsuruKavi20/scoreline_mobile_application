@@ -5,15 +5,18 @@ import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens
 import type { League } from '../leagues';
 
 interface LeagueChipsProps {
+  /** Light chips for use on the dark hero header. */
+  onDark?: boolean;
   leagues: readonly League[];
   selected: string;
   onSelect: (league: string) => void;
 }
 
-export function LeagueChips({ leagues, selected, onSelect }: LeagueChipsProps) {
+export function LeagueChips({ leagues, selected, onSelect, onDark = false }: LeagueChipsProps) {
   return (
     <ScrollView
       horizontal
+      style={styles.scroller}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
       accessibilityRole="tablist"
@@ -31,9 +34,20 @@ export function LeagueChips({ leagues, selected, onSelect }: LeagueChipsProps) {
             accessibilityRole="tab"
             accessibilityLabel={league.label}
             accessibilityState={{ selected: active }}
-            style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.chip,
+              onDark && styles.chipDark,
+              active && (onDark ? styles.chipActiveDark : styles.chipActive),
+              pressed && styles.pressed,
+            ]}
           >
-            <Text style={[styles.label, active && styles.labelActive]}>{league.label}</Text>
+            <Text
+              style={[
+                styles.label,
+                onDark && styles.labelDark,
+                active && (onDark ? styles.labelActiveDark : styles.labelActive),
+              ]}
+            >{league.label}</Text>
           </Pressable>
         );
       })}
@@ -42,9 +56,10 @@ export function LeagueChips({ leagues, selected, onSelect }: LeagueChipsProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  scroller: { flexGrow: 0, flexShrink: 0 },
+  row: { alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   chip: {
-    minHeight: sizes.touch - 4,
+    height: sizes.touch - 4,
     minWidth: sizes.touch,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
@@ -55,7 +70,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipDark: { backgroundColor: colors.glass, borderColor: colors.glassBorder },
+  chipActiveDark: { backgroundColor: colors.surface, borderColor: colors.surface },
   pressed: { opacity: 0.7 },
   label: { ...typography.caption, fontSize: 14, color: colors.text },
   labelActive: { color: colors.textOnPrimary },
+  labelDark: { color: colors.textOnPrimary },
+  labelActiveDark: { color: colors.ink, fontWeight: '700' },
 });

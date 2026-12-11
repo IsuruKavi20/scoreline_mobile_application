@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import { FlatList, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
 
+import { HeroHeader } from '../../../components/HeroHeader';
 import { StateView } from '../../../components/StateView';
 import type { FavouritesScreenProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
-import { colors, sizes, spacing, typography } from '../../../theme/tokens';
+import { colors, sizes, spacing } from '../../../theme/tokens';
 import { TeamCard } from '../../teams/components/TeamCard';
 import { selectFavourites, type Favourite } from '../favouritesSlice';
 
@@ -24,17 +24,16 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Favourites
-        </Text>
-        <Text style={styles.subtitle}>
-          {favourites.length === 0
+    <View style={styles.safe}>
+      <HeroHeader
+        eyebrow="Your collection"
+        title="Favourites"
+        subtitle={
+          favourites.length === 0
             ? 'Teams you love, all in one place.'
-            : `${favourites.length} ${favourites.length === 1 ? 'team' : 'teams'} · tap one to add a note & photo`}
-        </Text>
-      </View>
+            : `${favourites.length} ${favourites.length === 1 ? 'team' : 'teams'} · tap one to add a note & photo`
+        }
+      />
       <FlatList
         data={favourites}
         keyExtractor={(f) => f.id}
@@ -51,15 +50,12 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
           />
         }
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.md, gap: spacing.xxs },
-  title: { ...typography.display, color: colors.ink },
-  subtitle: { ...typography.caption, color: colors.textMuted },
   list: {
     padding: spacing.md,
     gap: spacing.sm,

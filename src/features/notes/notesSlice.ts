@@ -10,7 +10,9 @@ export const noteSchema = z.object({
     .string()
     .startsWith('file://')
     .refine((u) => u.includes('/notes/') && !u.includes('..') && u.endsWith('.jpg'))
-    .optional(),
+    .optional()
+    // An invalid photo path drops only the photo, never the whole note.
+    .catch(undefined),
   updatedAt: z.number(),
 });
 export const notesFileSchema = z.record(z.string().regex(/^\d+$/), noteSchema);

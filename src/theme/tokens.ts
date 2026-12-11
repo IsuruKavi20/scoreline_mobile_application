@@ -23,6 +23,11 @@ export const colors = {
   skeleton: '#E6E8F0',
   overlay: 'rgba(11, 18, 32, 0.55)',
   heroFallback: '#1E1B4B',
+  heroStart: '#312E81',
+  heroEnd: '#0B1220',
+  glass: 'rgba(255, 255, 255, 0.10)',
+  glassBorder: 'rgba(255, 255, 255, 0.18)',
+  textOnDarkMuted: 'rgba(255, 255, 255, 0.72)',
   transparent: 'transparent',
 } as const;
 

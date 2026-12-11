@@ -1,13 +1,15 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../components/Button';
+import { confirmDestructive } from '../../lib/confirm';
 import { safeHttpsUrl } from '../../lib/sanitize';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { signOut } from '../../store/session';
-import { colors, radii, sizes, spacing, typography } from '../../theme/tokens';
+import { colors, radii, shadow, sizes, spacing, typography } from '../../theme/tokens';
 import { selectNotesCount } from '../notes/notesSlice';
 
 function Stat({ value, label, icon }: { value: number; label: string; icon: 'heart' | 'edit-3' }) {
@@ -22,6 +24,7 @@ function Stat({ value, label, icon }: { value: number; label: string; icon: 'hea
 
 export function ProfileScreen() {
   const dispatch = useAppDispatch();
+  const insets = useSafeAreaInsets();
   const user = useAppSelector((s) => s.auth.user);
   const expiresAt = useAppSelector((s) => s.auth.expiresAt);
   const favouriteCount = useAppSelector((s) => s.favourites.items.length);
@@ -34,15 +37,22 @@ export function ProfileScreen() {
     : undefined;
 
   const confirmLogout = () => {
-    Alert.alert('Sign out?', 'Your favourites and notes stay saved on this device for next time.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign out', style: 'destructive', onPress: () => dispatch(signOut(undefined)) },
-    ]);
+    confirmDestructive({
+      title: 'Sign out?',
+      message: 'Your favourites and notes stay saved on this device for next time.',
+      confirmLabel: 'Sign out',
+      onConfirm: () => dispatch(signOut(undefined)),
+    });
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView style={styles.safe} contentContainerStyle={styles.scroll}>
+      <LinearGradient
+        colors={[colors.heroStart, colors.heroEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.banner, { paddingTop: insets.top + spacing.lg }]}
+      >
         <View style={styles.hero}>
           {avatar ? (
             <Image source={{ uri: avatar }} style={styles.avatar} accessibilityLabel="Your profile picture" />
@@ -56,6 +66,8 @@ export function ProfileScreen() {
           </Text>
           <Text style={styles.handle}>@{user.username}</Text>
         </View>
+      </LinearGradient>
+      <View style={styles.content}>
 
         <View style={styles.stats}>
           <Stat value={favouriteCount} label="Favourites" icon="heart" />
@@ -77,22 +89,24 @@ export function ProfileScreen() {
         </View>
 
         <Button label="Sign out" icon="log-out" variant="danger" onPress={confirmLogout} />
-      </ScrollView>
-    </SafeAreaView>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: spacing.md, gap: spacing.lg, width: '100%', maxWidth: sizes.maxContentWidth, alignSelf: 'center' },
-  hero: { alignItems: 'center', gap: spacing.xxs, paddingTop: spacing.lg },
-  avatar: { width: sizes.avatar, height: sizes.avatar, borderRadius: radii.pill, backgroundColor: colors.primarySoft, marginBottom: spacing.sm },
+  scroll: { paddingBottom: spacing.xl },
+  banner: { paddingBottom: spacing.xl, borderBottomLeftRadius: radii.xl, borderBottomRightRadius: radii.xl },
+  content: { marginTop: -spacing.lg, padding: spacing.md, gap: spacing.lg, width: '100%', maxWidth: sizes.maxContentWidth, alignSelf: 'center' },
+  hero: { alignItems: 'center', gap: spacing.xxs },
+  avatar: { width: sizes.avatar, height: sizes.avatar, borderRadius: radii.pill, backgroundColor: colors.primarySoft, marginBottom: spacing.sm, borderWidth: 3, borderColor: colors.glassBorder },
   avatarFallback: { alignItems: 'center', justifyContent: 'center' },
   initials: { ...typography.display, color: colors.primary },
-  name: { ...typography.title, color: colors.ink },
-  handle: { ...typography.body, color: colors.textMuted },
+  name: { ...typography.title, color: colors.textOnPrimary },
+  handle: { ...typography.body, color: colors.textOnDarkMuted },
   stats: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, alignItems: 'center', gap: 2, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface },
+  stat: { flex: 1, alignItems: 'center', gap: 2, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface, ...shadow.card },
   statValue: { ...typography.title, color: colors.ink },
   statLabel: { ...typography.caption, color: colors.textMuted },
   card: { backgroundColor: colors.surface, borderRadius: radii.lg, paddingHorizontal: spacing.md },

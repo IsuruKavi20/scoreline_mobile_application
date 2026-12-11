@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, View, type TextInput } from 'react-native';
@@ -51,7 +52,13 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 
   return (
     <FormScreen>
-      <View style={styles.brand}>
+      <LinearGradient
+        colors={[colors.heroStart, colors.heroEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.brand}
+      >
+        <View style={styles.ring} />
         <View style={styles.logo}>
           <Feather name="activity" size={28} color={colors.textOnPrimary} />
         </View>
@@ -59,7 +66,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           Welcome back
         </Text>
         <Text style={styles.subtitle}>Sign in to follow the teams you love.</Text>
-      </View>
+      </LinearGradient>
 
       {registeredUsername ? (
         <Banner
@@ -132,18 +139,38 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 }
 
 const styles = StyleSheet.create({
-  brand: { alignItems: 'center', gap: spacing.xs, marginBottom: spacing.md },
+  brand: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginBottom: spacing.sm,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+  },
+  ring: {
+    position: 'absolute',
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    borderWidth: 2,
+    borderColor: colors.glassBorder,
+    right: -70,
+    top: -70,
+  },
   logo: {
     width: 64,
     height: 64,
     borderRadius: radii.lg,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
   },
-  title: { ...typography.display, color: colors.ink },
-  subtitle: { ...typography.body, color: colors.textMuted, textAlign: 'center' },
+  title: { ...typography.display, color: colors.textOnPrimary },
+  subtitle: { ...typography.body, color: colors.textOnDarkMuted, textAlign: 'center' },
   hint: {
     flexDirection: 'row',
     alignItems: 'center',

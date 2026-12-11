@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Banner } from '../../../components/Banner';
@@ -9,6 +9,7 @@ import { Button } from '../../../components/Button';
 import { IconButton } from '../../../components/IconButton';
 import { TextField } from '../../../components/TextField';
 import { NOTE_MAX_LENGTH } from '../../../config/env';
+import { confirmDestructive } from '../../../lib/confirm';
 import { haptics } from '../../../lib/haptics';
 import type { AppStackScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
@@ -90,19 +91,17 @@ export function NoteEditorScreen({ route, navigation }: AppStackScreenProps<'Not
   };
 
   const confirmDelete = () => {
-    Alert.alert('Delete note?', 'Your note and photo for this team will be removed.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          deletePhoto(userId, existing?.photoUri);
-          dispatch(noteDeleted(teamId));
-          haptics.warning();
-          navigation.goBack();
-        },
+    confirmDestructive({
+      title: 'Delete note?',
+      message: 'Your note and photo for this team will be removed.',
+      confirmLabel: 'Delete',
+      onConfirm: () => {
+        deletePhoto(userId, existing?.photoUri);
+        dispatch(noteDeleted(teamId));
+        haptics.warning();
+        navigation.goBack();
       },
-    ]);
+    });
   };
 
   return (

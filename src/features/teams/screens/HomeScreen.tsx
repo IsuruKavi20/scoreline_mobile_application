@@ -8,8 +8,8 @@ import {
   View,
   type ListRenderItem,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HeroHeader } from '../../../components/HeroHeader';
 import { StateView } from '../../../components/StateView';
 import type { HomeScreenProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
@@ -56,17 +56,6 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
 
   const leagueLabel = LEAGUES.find((l) => l.name === league)?.label ?? league;
 
-  const header = (
-    <View style={styles.header}>
-      <Text style={styles.greeting}>
-        {greeting(new Date().getHours())}
-        {firstName ? `, ${firstName}` : ''}
-      </Text>
-      <Text style={styles.title} accessibilityRole="header">
-        Discover teams
-      </Text>
-    </View>
-  );
 
   const body = () => {
     if (isLoading) {
@@ -127,20 +116,22 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      {header}
-      <LeagueChips leagues={LEAGUES} selected={league} onSelect={setLeague} />
+    <View style={styles.safe}>
+      <HeroHeader
+        eyebrow={`${greeting(new Date().getHours())}${firstName ? `, ${firstName}` : ''}`}
+        title="Discover teams"
+        subtitle="Pick a league, tap a team, save your favourites."
+      >
+        <LeagueChips leagues={LEAGUES} selected={league} onSelect={setLeague} onDark />
+      </HeroHeader>
       <View style={styles.flex}>{body()}</View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  header: { paddingHorizontal: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xs },
-  greeting: { ...typography.caption, color: colors.textMuted },
-  title: { ...typography.display, color: colors.ink },
   list: {
     padding: spacing.md,
     gap: spacing.sm,
