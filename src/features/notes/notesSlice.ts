@@ -6,7 +6,11 @@ import { NOTE_MAX_LENGTH } from '../../config/env';
 export const noteSchema = z.object({
   text: z.string().max(NOTE_MAX_LENGTH),
   /** Local file:// URI inside the app's private document directory. */
-  photoUri: z.string().startsWith('file://').optional(),
+  photoUri: z
+    .string()
+    .startsWith('file://')
+    .refine((u) => u.includes('/notes/') && !u.includes('..') && u.endsWith('.jpg'))
+    .optional(),
   updatedAt: z.number(),
 });
 export const notesFileSchema = z.record(z.string().regex(/^\d+$/), noteSchema);

@@ -40,7 +40,8 @@ const baseQueryWith401: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryE
 ) => {
   const result = await rawBaseQuery(args, api, extra);
   const url = typeof args === 'string' ? args : args.url;
-  if (result.error?.status === 401 && !url.startsWith('/auth/login')) {
+  const status = result.error?.status;
+  if ((status === 401 || status === 403) && !url.startsWith('/auth/login')) {
     api.dispatch({ type: SESSION_REJECTED });
   }
   return result;

@@ -20,6 +20,7 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(selectIsFavourite(team.id));
   const note = useAppSelector(selectNote(team.id));
+  const userId = useAppSelector((s) => s.auth.user?.id);
   const [scale] = useState(() => new Animated.Value(1));
   const first = useRef(true);
 
@@ -51,7 +52,7 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
         text: 'Remove',
         style: 'destructive',
         onPress: () => {
-          deletePhoto(note.photoUri);
+          deletePhoto(userId, note.photoUri);
           dispatch(noteDeleted(team.id));
           toggle();
         },

@@ -37,12 +37,17 @@ export async function loadSession(): Promise<StoredSession | null> {
   }
 }
 
-export async function clearSession(): Promise<void> {
-  try {
-    await SecureStore.deleteItemAsync(SESSION_KEY, OPTIONS);
-  } catch (error) {
-    logger.warn('Unable to clear secure session', { error });
+/** Deletes the stored session, retrying once. Returns false if the keystore refused. */
+export async function clearSession(): Promise<boolean> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await SecureStore.deleteItemAsync(SESSION_KEY, OPTIONS);
+      return true;
+    } catch (error) {
+      logger.warn('Unable to clear secure session', { attempt, error });
+    }
   }
+  return false;
 }
 
 export function isExpired(session: StoredSession, now: number = Date.now()): boolean {

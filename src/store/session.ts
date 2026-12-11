@@ -15,6 +15,7 @@ import { clearSession, isExpired, loadSession, saveSession } from '../lib/secure
 import { readJson, storageKeys } from '../lib/storage';
 
 const MS_PER_MINUTE = 60_000;
+const ME_TIMEOUT_MS = 15_000;
 
 async function loadUserData(userId: number) {
   const [favourites, notes] = await Promise.all([
@@ -37,7 +38,8 @@ export const signOut = createAsyncThunk('session/signOut', async (notice: string
 export const signIn = createAsyncThunk<AuthUser, LoginRequest, { rejectValue: string }>(
   'session/signIn',
   async (credentials, { dispatch, rejectWithValue }) => {
-    const result = await dispatch(authApi.endpoints.login.initiate(credentials));
+    // track:false — RTK Query must not keep the password (args) or token (data) in the store.
+    const result = await dispatch(authApi.endpoints.login.initiate(credentials, { track: false }));
     if ('error' in result) {
       const status = result.error && 'status' in result.error ? result.error.status : undefined;
       return rejectWithValue(
@@ -51,10 +53,11 @@ export const signIn = createAsyncThunk<AuthUser, LoginRequest, { rejectValue: st
     const expiresAt = Date.now() + SESSION_TTL_MINUTES * MS_PER_MINUTE;
     try {
       await saveSession({ accessToken, expiresAt });
+      (await loadUserData(user.id)).forEach((a) => dispatch(a));
     } catch {
+      await clearSession();
       return rejectWithValue('Could not store your session securely on this device.');
     }
-    (await loadUserData(user.id)).forEach((a) => dispatch(a));
     dispatch(signedIn({ token: accessToken, expiresAt, user }));
     return user;
   },
@@ -94,6 +97,7 @@ async function fetchMe(token: string): Promise<MeResult> {
   try {
     const response = await fetch(`${AUTH_BASE_URL}/auth/me`, {
       headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(ME_TIMEOUT_MS),
     });
     if (response.status === 401 || response.status === 403) return { kind: 'rejected' };
     if (!response.ok) return { kind: 'offline' };

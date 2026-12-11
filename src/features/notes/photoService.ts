@@ -61,18 +61,19 @@ function notesDirectory(userId: number): Directory {
  * private document directory so it survives restarts. Returns the new URI.
  */
 export async function persistPhoto(userId: number, teamId: string, tempUri: string): Promise<string> {
+  if (!tempUri.startsWith('file://')) throw new Error('Unexpected photo location');
   const source = new File(tempUri);
   const target = new File(notesDirectory(userId), `${teamId}-${Date.now()}.jpg`);
   await source.copy(target);
   return target.uri;
 }
 
-/** Only deletes files inside our own notes directory; idempotent. */
-export function deletePhoto(uri: string | undefined): void {
-  if (!uri) return;
+/** Only deletes files inside the current user's notes directory; idempotent. */
+export function deletePhoto(userId: number | undefined, uri: string | undefined): void {
+  if (!uri || userId === undefined) return;
   try {
-    const notesRoot = new Directory(Paths.document, 'notes').uri;
-    if (!uri.startsWith(notesRoot)) return;
+    const userRoot = new Directory(Paths.document, 'notes', String(userId)).uri;
+    if (!uri.startsWith(userRoot) || /\.\.|%2e/i.test(uri)) return;
     const file = new File(uri);
     if (file.exists) file.delete();
   } catch (error) {

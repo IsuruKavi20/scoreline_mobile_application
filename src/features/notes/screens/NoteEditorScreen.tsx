@@ -79,7 +79,7 @@ export function NoteEditorScreen({ route, navigation }: AppStackScreenProps<'Not
       let finalUri = photoUri;
       if (pendingUri) finalUri = await persistPhoto(userId, teamId, pendingUri);
       // Clean up the old file if it was replaced or removed.
-      if (existing?.photoUri && existing.photoUri !== finalUri) deletePhoto(existing.photoUri);
+      if (existing?.photoUri && existing.photoUri !== finalUri) deletePhoto(userId, existing.photoUri);
       dispatch(noteSaved({ teamId, note: { text: validation.text, photoUri: finalUri, updatedAt: Date.now() } }));
       haptics.success();
       navigation.goBack();
@@ -96,7 +96,7 @@ export function NoteEditorScreen({ route, navigation }: AppStackScreenProps<'Not
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
-          deletePhoto(existing?.photoUri);
+          deletePhoto(userId, existing?.photoUri);
           dispatch(noteDeleted(teamId));
           haptics.warning();
           navigation.goBack();
