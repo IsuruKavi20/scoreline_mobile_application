@@ -1,0 +1,92 @@
+import { Feather } from '@expo/vector-icons';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, Pressable, StyleSheet } from 'react-native';
+
+import { haptics } from '../../lib/haptics';
+import { noteDeleted, selectNote } from '../notes/notesSlice';
+import { deletePhoto } from '../notes/photoService';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { colors, radii, sizes } from '../../theme/tokens';
+import type { Team } from '../teams/types';
+import { favouriteToggled, selectIsFavourite, toFavourite } from './favouritesSlice';
+
+interface FavouriteButtonProps {
+  team: Pick<Team, 'id' | 'name' | 'league' | 'badge'>;
+  /** Lighter look when placed on a photo/hero. */
+  onDark?: boolean;
+}
+
+export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) {
+  const dispatch = useAppDispatch();
+  const isFavourite = useAppSelector(selectIsFavourite(team.id));
+  const note = useAppSelector(selectNote(team.id));
+  const [scale] = useState(() => new Animated.Value(1));
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    Animated.sequence([
+      Animated.spring(scale, { toValue: 1.25, useNativeDriver: true, speed: 40 }),
+      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }),
+    ]).start();
+  }, [isFavourite, scale]);
+
+  const toggle = () => {
+    haptics.selection();
+    dispatch(favouriteToggled(toFavourite(team)));
+  };
+
+  const handlePress = () => {
+    if (!isFavourite || !note) {
+      toggle();
+      return;
+    }
+    // Notes belong to favourites — warn before removing one that has a note attached.
+    Alert.alert('Remove from favourites?', `Your note and photo for ${team.name} will also be deleted.`, [
+      { text: 'Keep', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: () => {
+          deletePhoto(note.photoUri);
+          dispatch(noteDeleted(team.id));
+          toggle();
+        },
+      },
+    ]);
+  };
+
+  const tint = isFavourite ? colors.accent : onDark ? colors.textOnPrimary : colors.textMuted;
+  const background = isFavourite ? colors.accentSoft : onDark ? colors.overlay : colors.surfaceAlt;
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      accessibilityRole="button"
+      accessibilityLabel={
+        isFavourite ? `Remove ${team.name} from favourites` : `Add ${team.name} to favourites`
+      }
+      accessibilityState={{ selected: isFavourite }}
+      hitSlop={4}
+      style={({ pressed }) => [styles.base, { backgroundColor: background }, pressed && styles.pressed]}
+    >
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Feather name="heart" size={sizes.icon} color={tint} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  base: {
+    width: sizes.touch,
+    height: sizes.touch,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.7 },
+});
