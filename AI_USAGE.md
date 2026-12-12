@@ -21,3 +21,9 @@ AI tool used: **Claude (Claude Code)**, used as a pair-programmer. I reviewed, r
 4. **Jest with ESM packages.** The suggested `transformIgnorePatterns` from the Expo docs did not cover `immer` and `@reduxjs/toolkit`, which ship ESM. I added them to the pattern. React Native Testing Library v14 also made `render` and `fireEvent` async, so I updated the component tests to `await` them.
 
 5. **Deleting a favourite that has a note.** At first, removing a favourite left its note and photo behind in storage. I added a confirmation dialog: "Your note and photo will also be deleted". On confirm, both the note and the photo file are removed, and file deletion is limited to the app's own notes folder.
+
+6. **Where the theme choice is stored.** The first plan put `themeMode` in the per-user profile slice. That slice is reset on sign-out, so the login screen would jump back to the system theme and onboarding would show again. I moved theme and the "onboarding seen" flag into a separate device-level `settings` slice with its own storage key.
+
+7. **Reanimated under Jest.** The suggested fix was the package's own `react-native-reanimated/mock`. With Reanimated 4 that mock still starts the native worklets module and crashed the test run. I replaced it with a small hand-written mock in `jest.setup.ts` that covers only the APIs the app uses. In the browser preview, Reanimated also threw "used without a Babel plugin" until I restarted Metro with `--clear`, because the dev server had been started before the package was installed.
+
+8. **Typed themed styles.** My first `createThemedStyles` signature let TypeScript widen values such as `flexDirection: 'row'` to `string`, which produced dozens of type errors. Constraining the factory's return type to a record of `ViewStyle | TextStyle | ImageStyle` restored the literal types.

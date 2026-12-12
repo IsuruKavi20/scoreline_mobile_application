@@ -6,14 +6,15 @@ Index **234244M**: last digit **4** → *Sports* domain, second-last digit **4**
 Scoreline lets you sign in, browse football, basketball and American-football teams by league, open a team's details, save favourites and attach a **personal note and photo** to any favourite.
 
 **Features at a glance**
+- Three **onboarding slides** on first launch (shown once per install).
 - Sporty login and registration, with a one-tap demo-account fill.
 - Home: browse by league with chips, or use the **debounced live team search**. It includes pull-to-refresh, skeleton loaders, and error and empty states.
-- Team details: a hero image and three tabs: **Overview**, **Matches** (next fixture and last result with WIN/LOSS/DRAW) and **Squad** (players with photo, position and age).
-- Favourites: sort by **Recent / A–Z / League**, filter to teams **with notes**, and **Undo** right after removing a team.
+- Team details: a hero image and three tabs: **Overview**, **Matches** (next fixture and last result with WIN/LOSS/DRAW) and **Squad** (players with photo, position and age). Tap a player for a **player profile** (photo, nation, age, height, bio).
+- Favourites: sort by **Recent / A–Z / League**, filter to teams **with notes**, **swipe left to remove** (Reanimated), **Undo** right after removing a team, and **Head to head**: compare two favourites side by side.
 - Twist: a personal note and a camera or gallery photo on any favourite.
 - Profile:
   - **Edit profile** (name, bio, avatar)
-  - **Preferences** (home league, haptic feedback)
+  - **Preferences** (home league, **Light / Dark / System appearance**, haptic feedback)
   - Security status
   - **Clear my data** on this device
   - Sign out
@@ -131,7 +132,9 @@ The data flow is one-directional: **screens → hooks (RTK Query, `useAppSelecto
    - Colours must match `#RRGGBB`.
    - The team id must be numeric. It is validated before `lookupteam` is even called, which protects the request from path or query injection.
 
-6. **Feature-based folders.** Each feature (auth, teams, favourites, notes, profile) owns its API, slice, schemas, components and screens. Shared building blocks live in `components/`, `lib/` and `theme/`. Changing a feature means touching one folder, and the pure modules (`schemas`, `mapTeam`, slices, `noteValidation`) can be tested without React.
+6. **Theme as data, not as constants.** Colours live in two palettes with identical keys (`src/theme/palettes.ts`). Components build styles with `createThemedStyles((colors) => …)`, which creates one `StyleSheet` per palette and caches it, so switching theme costs one rebuild and normal renders allocate nothing. The theme choice and the "onboarding seen" flag are **device settings**, not user data, so they live in their own slice and key (`@scoreline/device/v1`). That way the login screen already follows the chosen theme and onboarding is not shown again after sign-out.
+
+7. **Feature-based folders.** Each feature (auth, teams, favourites, notes, profile, compare, onboarding, settings) owns its API, slice, schemas, components and screens. Shared building blocks live in `components/`, `lib/` and `theme/`. Changing a feature means touching one folder, and the pure modules (`schemas`, `mapTeam`, slices, `noteValidation`) can be tested without React.
 
 ## Security summary (mapped to the lecture's CIA triad)
 
@@ -174,13 +177,15 @@ Accessibility and layout:
 
 ## Testing
 
-`npm test` runs **37 tests in 6 suites**:
+`npm test` runs **43 tests in 8 suites**:
 
 - `schemas.test.ts`: login and register validation rules, note validation.
 - `favouritesSlice.test.ts`: reducer toggling, ordering, immutability, hydrate and reset.
 - `sanitize.test.ts`: URL, colour and HTML sanitising, DTO → Team mapping, de-duplication.
 - `session.test.ts`: the token goes to SecureStore and never to AsyncStorage; sign-out wipes everything; an expired session is rejected; restore validates with `/auth/me`.
 - `features.test.ts`: match and squad mapping, match result logic, favourites sorting, profile reducer and schema repair.
+- `compare.test.ts`: head-to-head edges (older club, better last result), missing data.
+- `settings.test.ts`: theme/onboarding reducer, schema repair, the runtime-only `hydrated` flag is never persisted.
 - `components.test.tsx` (**bonus**, React Native Testing Library):
   - StateView retry
   - password show and hide
@@ -189,4 +194,8 @@ Accessibility and layout:
 
 ## Bonus feature
 
-Component tests with React Native Testing Library (`src/__tests__/components.test.tsx`), in addition to the required unit tests.
+All three suggested bonus items are implemented:
+
+1. **Dark mode toggle that persists** (Profile → Appearance: System / Light / Dark). Saved on the device and applied before sign-in.
+2. **Reanimated interactions:** swipe-to-remove on favourites (`ReanimatedSwipeable`, the remove icon scales in with the drag on the UI thread) and a spring "pop" plus ring burst on the heart. Both respect *Reduce motion*.
+3. **RNTL component tests** (`src/__tests__/components.test.tsx`), in addition to the required unit tests.
