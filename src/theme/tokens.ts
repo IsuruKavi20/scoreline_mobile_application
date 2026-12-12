@@ -14,6 +14,7 @@ export const colors = {
   primarySoft: '#E0E7FF',
   accent: '#E11D48',
   accentSoft: '#FFE4E6',
+  accentBright: '#A5F3FC',
   success: '#047857',
   successSoft: '#D1FAE5',
   danger: '#B42318',

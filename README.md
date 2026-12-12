@@ -5,6 +5,19 @@ Index **234244M**: last digit **4** → *Sports* domain, second-last digit **4**
 
 Scoreline lets you sign in, browse football, basketball and American-football teams by league, open a team's details, save favourites and attach a **personal note and photo** to any favourite.
 
+**Features at a glance**
+- Sporty login and registration, with a one-tap demo-account fill.
+- Home: browse by league with chips, or use the **debounced live team search**. It includes pull-to-refresh, skeleton loaders, and error and empty states.
+- Team details: a hero image and three tabs: **Overview**, **Matches** (next fixture and last result with WIN/LOSS/DRAW) and **Squad** (players with photo, position and age).
+- Favourites: sort by **Recent / A–Z / League**, filter to teams **with notes**, and **Undo** right after removing a team.
+- Twist: a personal note and a camera or gallery photo on any favourite.
+- Profile:
+  - **Edit profile** (name, bio, avatar)
+  - **Preferences** (home league, haptic feedback)
+  - Security status
+  - **Clear my data** on this device
+  - Sign out
+
 ## Screenshots
 
 | Login | Home | Details | Favourites | Note & photo (twist) |
@@ -161,12 +174,13 @@ Accessibility and layout:
 
 ## Testing
 
-`npm test` runs **29 tests in 5 suites**:
+`npm test` runs **37 tests in 6 suites**:
 
 - `schemas.test.ts`: login and register validation rules, note validation.
 - `favouritesSlice.test.ts`: reducer toggling, ordering, immutability, hydrate and reset.
 - `sanitize.test.ts`: URL, colour and HTML sanitising, DTO → Team mapping, de-duplication.
 - `session.test.ts`: the token goes to SecureStore and never to AsyncStorage; sign-out wipes everything; an expired session is rejected; restore validates with `/auth/me`.
+- `features.test.ts`: match and squad mapping, match result logic, favourites sorting, profile reducer and schema repair.
 - `components.test.tsx` (**bonus**, React Native Testing Library):
   - StateView retry
   - password show and hide

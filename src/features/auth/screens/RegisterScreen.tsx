@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm, type FieldPath } from 'react-hook-form';
-import { StyleSheet, Text, View, type TextInputProps } from 'react-native';
+import type { TextInputProps } from 'react-native';
 
 import { Banner } from '../../../components/Banner';
 import { Button } from '../../../components/Button';
-import { FormScreen } from '../../../components/FormScreen';
 import { TextField } from '../../../components/TextField';
 import type { AuthScreenProps } from '../../../navigation/types';
-import { colors, spacing, typography } from '../../../theme/tokens';
 import { useRegisterMutation } from '../authApi';
+import { AuthLayout } from '../components/AuthLayout';
 import { registerSchema, type RegisterForm } from '../schemas';
 
 interface FieldConfig {
@@ -77,13 +76,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   });
 
   return (
-    <FormScreen>
-      <View style={styles.header}>
-        <Text style={styles.title} accessibilityRole="header">
-          Create account
-        </Text>
-        <Text style={styles.subtitle}>It takes less than a minute.</Text>
-      </View>
+    <AuthLayout kicker="JOIN THE CROWD" title="Create account" subtitle="It takes less than a minute.">
       {serverError ? <Banner tone="danger" message={serverError} /> : null}
 
       {FIELDS.map((f) => (
@@ -109,12 +102,6 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
 
       <Button label="Create account" icon="user-plus" onPress={() => onSubmit()} loading={isLoading} />
       <Button label="I already have an account" variant="ghost" onPress={() => navigation.goBack()} />
-    </FormScreen>
+    </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { gap: spacing.xxs, marginBottom: spacing.xs },
-  title: { ...typography.display, color: colors.ink },
-  subtitle: { ...typography.body, color: colors.textMuted },
-});

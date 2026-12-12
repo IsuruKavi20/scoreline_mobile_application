@@ -1,22 +1,25 @@
 import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View, type TextInput } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextInput } from 'react-native';
 
 import { Banner } from '../../../components/Banner';
 import { Button } from '../../../components/Button';
-import { FormScreen } from '../../../components/FormScreen';
 import { TextField } from '../../../components/TextField';
 import type { AuthScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
 import { signIn } from '../../../store/session';
-import { colors, radii, spacing, typography } from '../../../theme/tokens';
+import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
 import { noticeCleared } from '../authSlice';
+import { AuthLayout } from '../components/AuthLayout';
 import { loginSchema, type LoginForm } from '../schemas';
 
 type InputRef = ComponentRef<typeof TextInput>;
+
+/** DummyJSON's public demo user — documented test data, not a real credential. */
+const DEMO_USERNAME = 'emilys';
+const DEMO_PASSWORD = 'emilyspass';
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   const dispatch = useAppDispatch();
@@ -51,23 +54,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   });
 
   return (
-    <FormScreen>
-      <LinearGradient
-        colors={[colors.heroStart, colors.heroEnd]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.brand}
-      >
-        <View style={styles.ring} />
-        <View style={styles.logo}>
-          <Feather name="activity" size={28} color={colors.textOnPrimary} />
-        </View>
-        <Text style={styles.title} accessibilityRole="header">
-          Welcome back
-        </Text>
-        <Text style={styles.subtitle}>Sign in to follow the teams you love.</Text>
-      </LinearGradient>
-
+    <AuthLayout title="Welcome back" subtitle="Sign in to follow the teams you love.">
       {registeredUsername ? (
         <Banner
           tone="success"
@@ -123,64 +110,43 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 
       <Button label="Sign in" icon="log-in" onPress={() => onSubmit()} loading={isSubmitting} testID="login-submit" />
 
-      <View style={styles.hint}>
-        <Feather name="key" size={14} color={colors.textMuted} />
+      <Pressable
+        onPress={() => {
+          setValue('username', DEMO_USERNAME, { shouldValidate: true });
+          setValue('password', DEMO_PASSWORD, { shouldValidate: true });
+        }}
+        accessibilityRole="button"
+        accessibilityLabel="Fill in the demo account"
+        style={({ pressed }) => [styles.hint, pressed && styles.pressed]}
+      >
+        <Feather name="zap" size={16} color={colors.primary} />
         <Text style={styles.hintText}>
-          Demo account: <Text style={styles.mono}>emilys</Text> / <Text style={styles.mono}>emilyspass</Text>
+          Try the demo account <Text style={styles.mono}>{DEMO_USERNAME}</Text>
         </Text>
-      </View>
+        <Text style={styles.hintAction}>Fill in</Text>
+      </Pressable>
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>New here?</Text>
         <Button label="Create an account" variant="ghost" onPress={() => navigation.navigate('Register')} />
       </View>
-    </FormScreen>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  brand: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.sm,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.xl,
-    overflow: 'hidden',
-  },
-  ring: {
-    position: 'absolute',
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    borderWidth: 2,
-    borderColor: colors.glassBorder,
-    right: -70,
-    top: -70,
-  },
-  logo: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.lg,
-    backgroundColor: colors.glass,
-    borderWidth: 1,
-    borderColor: colors.glassBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
-  title: { ...typography.display, color: colors.textOnPrimary },
-  subtitle: { ...typography.body, color: colors.textOnDarkMuted, textAlign: 'center' },
   hint: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: spacing.xs,
-    padding: spacing.sm,
+    minHeight: sizes.touch,
+    paddingHorizontal: spacing.md,
     borderRadius: radii.md,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.primarySoft,
   },
-  hintText: { ...typography.caption, color: colors.textMuted },
+  hintText: { ...typography.caption, color: colors.textMuted, flex: 1 },
+  hintAction: { ...typography.caption, fontWeight: '700', color: colors.primary },
+  pressed: { opacity: 0.7 },
   mono: { fontWeight: '700', color: colors.text },
   footer: { gap: spacing.xs, marginTop: spacing.md, alignItems: 'stretch' },
   footerText: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
