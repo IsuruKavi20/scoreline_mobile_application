@@ -9,7 +9,7 @@ import type { FavouritesScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
 import { radii, sizes, spacing, typography } from '../../../theme/tokens';
 import { favouriteSortChanged, type FavouriteSort } from '../../profile/profileSlice';
-import { TeamCard } from '../../teams/components/TeamCard';
+import { SwipeableFavourite } from '../SwipeableFavourite';
 import { selectFavourites, type Favourite } from '../favouritesSlice';
 import { sortFavourites } from '../sortFavourites';
 import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
@@ -41,7 +41,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
   );
 
   const renderItem: ListRenderItem<Favourite> = useCallback(
-    ({ item }) => <TeamCard team={item} onPress={openTeam} hasNote={notedIds.has(item.id)} />,
+    ({ item }) => <SwipeableFavourite item={item} onPress={openTeam} hasNote={notedIds.has(item.id)} />,
     [openTeam, notedIds],
   );
 
@@ -90,7 +90,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
         subtitle={
           favourites.length === 0
             ? 'Teams you love, all in one place.'
-            : `${favourites.length} ${favourites.length === 1 ? 'team' : 'teams'} · ${notedIds.size} with notes`
+            : `${favourites.length} ${favourites.length === 1 ? 'team' : 'teams'} · ${notedIds.size} with notes · swipe left to remove`
         }
       />
       <FlatList

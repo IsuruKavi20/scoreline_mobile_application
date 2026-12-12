@@ -1,6 +1,15 @@
 import { Feather } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Pressable } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useToast } from '../../components/Toast';
 import { confirmDestructive } from '../../lib/confirm';
@@ -19,27 +28,16 @@ interface FavouriteButtonProps {
   onDark?: boolean;
 }
 
-export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) {
-  const { colors } = useTheme();
-  const styles = useStyles();
+/**
+ * Add/remove logic shared by the heart button and swipe-to-remove:
+ * toast with Undo, and a confirm when a note/photo would be lost.
+ */
+export function useFavouriteToggle(team: FavouriteButtonProps['team']) {
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(selectIsFavourite(team.id));
   const note = useAppSelector(selectNote(team.id));
   const userId = useAppSelector((s) => s.auth.user?.id);
   const toast = useToast();
-  const [scale] = useState(() => new Animated.Value(1));
-  const first = useRef(true);
-
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    Animated.sequence([
-      Animated.spring(scale, { toValue: 1.25, useNativeDriver: true, speed: 40 }),
-      Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 20 }),
-    ]).start();
-  }, [isFavourite, scale]);
 
   const toggle = () => {
     haptics.selection();
@@ -77,6 +75,38 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
     });
   };
 
+  return { isFavourite, handlePress };
+}
+
+export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { isFavourite, handlePress } = useFavouriteToggle(team);
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const burst = useSharedValue(0);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (reduceMotion) return;
+    // Pop the heart; when it becomes a favourite, also send out a ring "burst".
+    scale.value = withSequence(withSpring(1.35, { damping: 6, stiffness: 400 }), withSpring(1, { damping: 10 }));
+    if (isFavourite) {
+      burst.value = 0;
+      burst.value = withTiming(1, { duration: 450, easing: Easing.out(Easing.cubic) });
+    }
+  }, [isFavourite, reduceMotion, scale, burst]);
+
+  const heartStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: burst.value === 0 ? 0 : 1 - burst.value,
+    transform: [{ scale: 0.6 + burst.value * 0.9 }],
+  }));
+
   const tint = isFavourite ? colors.accent : onDark ? colors.textOnPrimary : colors.textMuted;
   const background = isFavourite ? colors.accentSoft : onDark ? colors.overlay : colors.surfaceAlt;
 
@@ -91,7 +121,8 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
       hitSlop={4}
       style={({ pressed }) => [styles.base, { backgroundColor: background }, pressed && styles.pressed]}
     >
-      <Animated.View style={{ transform: [{ scale }] }}>
+      <Animated.View pointerEvents="none" style={[styles.ring, { borderColor: colors.accent }, ringStyle]} />
+      <Animated.View style={heartStyle}>
         <Feather name="heart" size={sizes.icon} color={tint} />
       </Animated.View>
     </Pressable>
@@ -107,4 +138,11 @@ const useStyles = createThemedStyles(() => ({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
+  ring: {
+    position: 'absolute',
+    width: sizes.touch,
+    height: sizes.touch,
+    borderRadius: radii.pill,
+    borderWidth: 2,
+  },
 }));
