@@ -14,7 +14,7 @@ import { TeamBadge } from '../../../components/TeamBadge';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-import type { AppStackParamList, TeamDetailsProps } from '../../../navigation/types';
+import type { AppStackParamList, HomeStackParamList, TeamDetailsProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
 import { radii, shadow, sizes, spacing, typography } from '../../../theme/tokens';
 import { FavouriteButton } from '../../favourites/FavouriteButton';
@@ -63,6 +63,10 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
   const note = useAppSelector(selectNote(teamId));
   const [expanded, setExpanded] = useState(false);
   const [tab, setTab] = useState<Tab>('overview');
+  // Home and Favourites stacks both declare PlayerDetails with the same params,
+  // so either stack's navigator can push it.
+  const openPlayer = (playerId: string) =>
+    (navigation as unknown as NativeStackNavigationProp<HomeStackParamList>).navigate('PlayerDetails', { playerId });
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const heroHeight = Math.min(width * HERO_RATIO, HERO_MAX) + insets.top;
@@ -112,7 +116,7 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
             <Image source={{ uri: hero }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
           ) : null}
           <LinearGradient
-            colors={[colors.transparent, colors.overlay, colors.ink]}
+            colors={[colors.transparent, colors.overlay, colors.heroEnd]}
             style={StyleSheet.absoluteFill}
           />
         </View>
@@ -184,7 +188,7 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
             </View>
           ) : null}
           {tab === 'matches' ? <MatchesTab teamId={team.id} /> : null}
-          {tab === 'squad' ? <SquadTab teamId={team.id} /> : null}
+          {tab === 'squad' ? <SquadTab teamId={team.id} onOpenPlayer={openPlayer} /> : null}
         </View>
       </ScrollView>
       {back}

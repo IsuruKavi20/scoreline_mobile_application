@@ -12,6 +12,7 @@ import { NoteEditorScreen } from '../features/notes/screens/NoteEditorScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
+import { PlayerDetailsScreen } from '../features/teams/screens/PlayerDetailsScreen';
 import { TeamDetailsScreen } from '../features/teams/screens/TeamDetailsScreen';
 import { useAppDispatch, useAppSelector } from '../store';
 import { restoreSession } from '../store/session';
@@ -56,6 +57,7 @@ function HomeStackScreen() {
     <HomeStack.Navigator screenOptions={noHeader}>
       <HomeStack.Screen name="Home" component={HomeScreen} />
       <HomeStack.Screen name="TeamDetails" component={TeamDetailsScreen} />
+      <HomeStack.Screen name="PlayerDetails" component={PlayerDetailsScreen} />
     </HomeStack.Navigator>
   );
 }
@@ -65,6 +67,7 @@ function FavouritesStackScreen() {
     <FavStack.Navigator screenOptions={noHeader}>
       <FavStack.Screen name="Favourites" component={FavouritesScreen} />
       <FavStack.Screen name="TeamDetails" component={TeamDetailsScreen} />
+      <FavStack.Screen name="PlayerDetails" component={PlayerDetailsScreen} />
     </FavStack.Navigator>
   );
 }

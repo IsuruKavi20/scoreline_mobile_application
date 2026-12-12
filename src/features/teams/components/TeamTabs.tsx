@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Skeleton } from '../../../components/Skeleton';
 import { StateView } from '../../../components/StateView';
@@ -36,12 +36,18 @@ export function MatchesTab({ teamId }: { teamId: string }) {
   );
 }
 
-function PlayerRow({ player }: { player: Player }) {
+function PlayerRow({ player, onPress }: { player: Player; onPress: (id: string) => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const details = [player.nationality, player.age ? `${player.age} yrs` : undefined].filter(Boolean).join(' · ');
   return (
-    <View style={styles.player} accessible accessibilityLabel={`${player.name}, ${player.position}${details ? `, ${details}` : ''}`}>
+    <Pressable
+      onPress={() => onPress(player.id)}
+      style={({ pressed }) => [styles.player, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${player.name}, ${player.position}${details ? `, ${details}` : ''}`}
+      accessibilityHint="Opens the player profile"
+    >
       <View style={styles.avatar}>
         {player.photo ? (
           <Image source={{ uri: player.photo }} style={styles.avatarImg} contentFit="cover" transition={200} />
@@ -59,12 +65,13 @@ function PlayerRow({ player }: { player: Player }) {
         </Text>
       </View>
       {player.number ? <Text style={styles.number}>#{player.number}</Text> : null}
-    </View>
+      <Feather name="chevron-right" size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
 /** "Squad" tab: players and staff from TheSportsDB. */
-export function SquadTab({ teamId }: { teamId: string }) {
+export function SquadTab({ teamId, onOpenPlayer }: { teamId: string; onOpenPlayer: (playerId: string) => void }) {
   const styles = useStyles();
   const { data, isLoading, isError, refetch } = useTeamPlayersQuery(teamId);
   if (isLoading) {
@@ -84,7 +91,7 @@ export function SquadTab({ teamId }: { teamId: string }) {
     <View style={styles.list}>
       <Text style={styles.caption}>{data.length} people listed · free API shows a partial squad</Text>
       {data.map((p) => (
-        <PlayerRow key={p.id} player={p} />
+        <PlayerRow key={p.id} player={p} onPress={onOpenPlayer} />
       ))}
     </View>
   );
@@ -109,4 +116,5 @@ const useStyles = createThemedStyles((colors) => ({
   playerName: { ...typography.bodyStrong, color: colors.ink },
   playerMeta: { ...typography.caption, color: colors.textMuted },
   number: { ...typography.subtitle, color: colors.primary },
+  pressed: { backgroundColor: colors.surfaceAlt },
 }));
