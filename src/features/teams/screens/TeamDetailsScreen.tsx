@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/Button';
 import { IconButton } from '../../../components/IconButton';
+import { Segmented } from '../../../components/Segmented';
 import { Skeleton } from '../../../components/Skeleton';
 import { StateView } from '../../../components/StateView';
 import { TeamBadge } from '../../../components/TeamBadge';
@@ -20,11 +21,19 @@ import { FavouriteButton } from '../../favourites/FavouriteButton';
 import { selectIsFavourite } from '../../favourites/favouritesSlice';
 import { NoteSection } from '../../notes/components/NoteSection';
 import { selectNote } from '../../notes/notesSlice';
+import { MatchesTab, SquadTab } from '../components/TeamTabs';
 import { useTeamByIdQuery } from '../sportsApi';
 
 const HERO_RATIO = 0.62;
 const HERO_MAX = 320;
 const DESCRIPTION_LINES = 5;
+
+type Tab = 'overview' | 'matches' | 'squad';
+const TABS = [
+  { value: 'overview', label: 'Overview' },
+  { value: 'matches', label: 'Matches' },
+  { value: 'squad', label: 'Squad' },
+] as const;
 
 function Fact({ icon, label, value }: { icon: ComponentProps<typeof Feather>['name']; label: string; value?: string }) {
   if (!value) return null;
@@ -48,6 +57,7 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
   const isFavourite = useAppSelector(selectIsFavourite(teamId));
   const note = useAppSelector(selectNote(teamId));
   const [expanded, setExpanded] = useState(false);
+  const [tab, setTab] = useState<Tab>('overview');
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const heroHeight = Math.min(width * HERO_RATIO, HERO_MAX) + insets.top;
@@ -115,48 +125,61 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
             </View>
           </View>
 
-          <View style={styles.facts}>
-            <Fact icon="calendar" label="Founded" value={team.formedYear?.toString()} />
-            <Fact icon="home" label="Stadium" value={team.stadium} />
-            <Fact icon="map-pin" label="Location" value={team.location ?? team.country} />
-            <Fact icon="award" label="Sport" value={team.sport} />
-          </View>
-
-          <NoteSection
-            isFavourite={isFavourite}
-            note={note}
-            onEdit={() => appNavigation.navigate('NoteEditor', { teamId: team.id, teamName: team.name })}
+          <Segmented
+            options={TABS}
+            value={tab}
+            onChange={setTab}
+            accessibilityLabel="Team sections"
           />
 
-          {team.description ? (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>About</Text>
-              <Text style={styles.body} numberOfLines={expanded ? undefined : DESCRIPTION_LINES}>
-                {team.description}
-              </Text>
-              <Pressable
-                onPress={() => setExpanded((e) => !e)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                style={styles.more}
-              >
-                <Text style={styles.moreText}>{expanded ? 'Show less' : 'Read more'}</Text>
-                <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
-              </Pressable>
+          {tab === 'overview' ? (
+            <View style={styles.tabBody}>
+              <View style={styles.facts}>
+                <Fact icon="calendar" label="Founded" value={team.formedYear?.toString()} />
+                <Fact icon="home" label="Stadium" value={team.stadium} />
+                <Fact icon="map-pin" label="Location" value={team.location ?? team.country} />
+                <Fact icon="award" label="Sport" value={team.sport} />
+              </View>
+
+              <NoteSection
+                isFavourite={isFavourite}
+                note={note}
+                onEdit={() => appNavigation.navigate('NoteEditor', { teamId: team.id, teamName: team.name })}
+              />
+
+              {team.description ? (
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>About</Text>
+                  <Text style={styles.body} numberOfLines={expanded ? undefined : DESCRIPTION_LINES}>
+                    {team.description}
+                  </Text>
+                  <Pressable
+                    onPress={() => setExpanded((e) => !e)}
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    style={styles.more}
+                  >
+                    <Text style={styles.moreText}>{expanded ? 'Show less' : 'Read more'}</Text>
+                    <Feather name={expanded ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
+                  </Pressable>
+                </View>
+              ) : null}
+
+              {website ? (
+                <Button
+                  label="Official website"
+                  icon="external-link"
+                  variant="ghost"
+                  accessibilityHint="Opens in your browser"
+                  onPress={() => {
+                    Linking.openURL(website).catch(() => undefined);
+                  }}
+                />
+              ) : null}
             </View>
           ) : null}
-
-          {website ? (
-            <Button
-              label="Official website"
-              icon="external-link"
-              variant="ghost"
-              accessibilityHint="Opens in your browser"
-              onPress={() => {
-                Linking.openURL(website).catch(() => undefined);
-              }}
-            />
-          ) : null}
+          {tab === 'matches' ? <MatchesTab teamId={team.id} /> : null}
+          {tab === 'squad' ? <SquadTab teamId={team.id} /> : null}
         </View>
       </ScrollView>
       {back}
@@ -202,6 +225,7 @@ const styles = StyleSheet.create({
   factText: { flex: 1 },
   factLabel: { ...typography.caption, color: colors.textMuted },
   factValue: { ...typography.bodyStrong, color: colors.text },
+  tabBody: { gap: spacing.md },
   section: { gap: spacing.xs },
   sectionTitle: { ...typography.subtitle, color: colors.ink },
   body: { ...typography.body, color: colors.text },

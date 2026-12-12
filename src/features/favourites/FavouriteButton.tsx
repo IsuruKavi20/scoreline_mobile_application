@@ -2,6 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 
+import { useToast } from '../../components/Toast';
 import { confirmDestructive } from '../../lib/confirm';
 import { haptics } from '../../lib/haptics';
 import { noteDeleted, selectNote } from '../notes/notesSlice';
@@ -22,6 +23,7 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
   const isFavourite = useAppSelector(selectIsFavourite(team.id));
   const note = useAppSelector(selectNote(team.id));
   const userId = useAppSelector((s) => s.auth.user?.id);
+  const toast = useToast();
   const [scale] = useState(() => new Animated.Value(1));
   const first = useRef(true);
 
@@ -42,8 +44,20 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
   };
 
   const handlePress = () => {
-    if (!isFavourite || !note) {
+    if (!isFavourite) {
       toggle();
+      toast.show({ message: `${team.name} added to favourites`, icon: 'heart' });
+      return;
+    }
+    if (!note) {
+      const snapshot = toFavourite(team);
+      toggle();
+      toast.show({
+        message: `${team.name} removed`,
+        icon: 'trash-2',
+        actionLabel: 'Undo',
+        onAction: () => dispatch(favouriteToggled(snapshot)),
+      });
       return;
     }
     // Notes belong to favourites — warn before removing one that has a note attached.

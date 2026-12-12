@@ -30,6 +30,7 @@ export type AppTabParamList = {
 export type AppStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList>;
   NoteEditor: { teamId: string; teamName: string };
+  EditProfile: undefined;
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<

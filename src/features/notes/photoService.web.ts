@@ -29,6 +29,8 @@ export async function persistPhoto(_userId: number, _teamId: string, tempUri: st
 
 export function deletePhoto(_userId: number | undefined, _uri: string | undefined): void {}
 
+export function deleteAllPhotos(_userId: number): void {}
+
 export function photoExists(uri: string | undefined): boolean {
   return Boolean(uri);
 }

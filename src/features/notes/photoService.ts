@@ -81,6 +81,16 @@ export function deletePhoto(userId: number | undefined, uri: string | undefined)
   }
 }
 
+/** Removes every photo this user stored (used by "Clear my data"). */
+export function deleteAllPhotos(userId: number): void {
+  try {
+    const dir = new Directory(Paths.document, 'notes', String(userId));
+    if (dir.exists) dir.delete();
+  } catch (error) {
+    logger.warn('Failed to delete photos', { error });
+  }
+}
+
 export function photoExists(uri: string | undefined): boolean {
   if (!uri) return false;
   try {

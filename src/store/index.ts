@@ -5,6 +5,7 @@ import { authApi } from '../features/auth/authApi';
 import { authReducer } from '../features/auth/authSlice';
 import { favouritesReducer } from '../features/favourites/favouritesSlice';
 import { notesReducer } from '../features/notes/notesSlice';
+import { profileReducer } from '../features/profile/profileSlice';
 import { sportsApi } from '../features/teams/sportsApi';
 import { listenerMiddleware } from './listeners';
 
@@ -12,6 +13,7 @@ export const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
   notes: notesReducer,
+  profile: profileReducer,
   [authApi.reducerPath]: authApi.reducer,
   [sportsApi.reducerPath]: sportsApi.reducer,
 });

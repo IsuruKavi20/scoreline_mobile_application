@@ -11,6 +11,7 @@ import { logger } from './logger';
 export const storageKeys = {
   favourites: (userId: number) => `@scoreline/favourites/v1/${userId}`,
   notes: (userId: number) => `@scoreline/notes/v1/${userId}`,
+  profile: (userId: number) => `@scoreline/profile/v1/${userId}`,
 };
 
 export async function readJson<T>(key: string, schema: ZodType<T>, fallback: T): Promise<T> {
@@ -26,6 +27,14 @@ export async function readJson<T>(key: string, schema: ZodType<T>, fallback: T):
   } catch (error) {
     logger.warn('Failed to read persisted data', { key, error });
     return fallback;
+  }
+}
+
+export async function removeKeys(keys: string[]): Promise<void> {
+  try {
+    await AsyncStorage.multiRemove(keys);
+  } catch (error) {
+    logger.error('Failed to remove persisted data', { error });
   }
 }
 

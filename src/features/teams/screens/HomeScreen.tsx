@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import {
   FlatList,
+  Keyboard,
   RefreshControl,
   StyleSheet,
   Text,
@@ -8,20 +9,25 @@ import {
   View,
   type ListRenderItem,
 } from 'react-native';
+import { shallowEqual } from 'react-redux';
 
 import { HeroHeader } from '../../../components/HeroHeader';
+import { SearchBar } from '../../../components/SearchBar';
 import { StateView } from '../../../components/StateView';
+import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import type { HomeScreenProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
 import { colors, sizes, spacing, typography } from '../../../theme/tokens';
+import { selectDisplayName } from '../../profile/profileSlice';
 import { LeagueChips } from '../components/LeagueChips';
 import { TeamCard } from '../components/TeamCard';
 import { TeamCardSkeleton } from '../components/TeamCardSkeleton';
-import { DEFAULT_LEAGUE, LEAGUES } from '../leagues';
-import { useTeamsByLeagueQuery } from '../sportsApi';
+import { LEAGUES } from '../leagues';
+import { SEARCH_MIN_LENGTH, useSearchTeamsQuery, useTeamsByLeagueQuery } from '../sportsApi';
 import type { Team } from '../types';
 
 const SKELETON_COUNT = 6;
+const SEARCH_DEBOUNCE_MS = 450;
 
 function greeting(hour: number): string {
   if (hour < 12) return 'Good morning';
@@ -30,18 +36,32 @@ function greeting(hour: number): string {
 }
 
 export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
-  const [league, setLeague] = useState(DEFAULT_LEAGUE);
-  const firstName = useAppSelector((s) => s.auth.user?.firstName ?? '');
+  const defaultLeague = useAppSelector((s) => s.profile.defaultLeague);
+  const [league, setLeague] = useState(defaultLeague);
+  const [query, setQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query.trim(), SEARCH_DEBOUNCE_MS);
+  const isSearching = debouncedQuery.length >= SEARCH_MIN_LENGTH;
+
+  const { firstName } = useAppSelector(selectDisplayName, shallowEqual);
   const notes = useAppSelector((s) => s.notes.byTeamId);
-  const { data, isLoading, isFetching, isError, refetch: refetchQuery } = useTeamsByLeagueQuery(league);
+
+  const leagueQuery = useTeamsByLeagueQuery(league, { skip: isSearching });
+  const searchQuery = useSearchTeamsQuery(debouncedQuery, { skip: !isSearching });
+  const active = isSearching ? searchQuery : leagueQuery;
+  const { data, isLoading, isFetching, isError } = active;
+  const showSkeleton = isLoading || (isSearching && isFetching && !data);
+
   const refetch = useCallback(() => {
-    refetchQuery();
-  }, [refetchQuery]);
+    active.refetch();
+  }, [active]);
   const { width } = useWindowDimensions();
   const columns = width >= sizes.wideBreakpoint ? 2 : 1;
 
   const openTeam = useCallback(
-    (teamId: string) => navigation.navigate('TeamDetails', { teamId }),
+    (teamId: string) => {
+      Keyboard.dismiss();
+      navigation.navigate('TeamDetails', { teamId });
+    },
     [navigation],
   );
 
@@ -55,10 +75,10 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   );
 
   const leagueLabel = LEAGUES.find((l) => l.name === league)?.label ?? league;
-
+  const typing = query.trim() !== debouncedQuery;
 
   const body = () => {
-    if (isLoading) {
+    if (showSkeleton) {
       return (
         <View style={styles.list}>
           {Array.from({ length: SKELETON_COUNT }, (_, i) => (
@@ -71,7 +91,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
       return (
         <StateView
           kind="error"
-          title="Couldn't load teams"
+          title={isSearching ? 'Search failed' : "Couldn't load teams"}
           message="Check your internet connection and try again."
           onRetry={refetch}
         />
@@ -84,8 +104,15 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         keyExtractor={(t) => t.id}
         renderItem={renderItem}
         numColumns={columns}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         contentContainerStyle={styles.list}
         columnWrapperStyle={columns > 1 ? styles.columns : undefined}
+        ListHeaderComponent={
+          <Text style={styles.sectionLabel} accessibilityRole="header">
+            {isSearching ? `Results for “${debouncedQuery}”` : leagueLabel}
+          </Text>
+        }
         refreshControl={
           <RefreshControl
             refreshing={isFetching && !isLoading}
@@ -95,19 +122,30 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
           />
         }
         ListEmptyComponent={
-          <StateView
-            kind="empty"
-            icon="search"
-            title="No teams found"
-            message={`We couldn't find any teams in ${leagueLabel} right now.`}
-            actionLabel="Refresh"
-            onAction={refetch}
-          />
+          isSearching ? (
+            <StateView
+              kind="empty"
+              icon="search"
+              title="No teams match"
+              message={`Nothing found for “${debouncedQuery}”. Try a shorter name, like “Madrid” or “Lakers”.`}
+              actionLabel="Clear search"
+              onAction={() => setQuery('')}
+            />
+          ) : (
+            <StateView
+              kind="empty"
+              icon="inbox"
+              title="No teams found"
+              message={`We couldn't find any teams in ${leagueLabel} right now.`}
+              actionLabel="Refresh"
+              onAction={refetch}
+            />
+          )
         }
         ListFooterComponent={
           data && data.length > 0 ? (
             <Text style={styles.footer}>
-              Showing {data.length} teams · data by TheSportsDB
+              {data.length} {data.length === 1 ? 'team' : 'teams'} · data by TheSportsDB
             </Text>
           ) : undefined
         }
@@ -120,9 +158,15 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
       <HeroHeader
         eyebrow={`${greeting(new Date().getHours())}${firstName ? `, ${firstName}` : ''}`}
         title="Discover teams"
-        subtitle="Pick a league, tap a team, save your favourites."
       >
-        <LeagueChips leagues={LEAGUES} selected={league} onSelect={setLeague} onDark />
+        <SearchBar value={query} onChangeText={setQuery} placeholder="Search any team" />
+        {isSearching || typing ? (
+          <Text style={styles.searchHint}>
+            {typing ? 'Searching…' : 'Clear the search to browse by league'}
+          </Text>
+        ) : (
+          <LeagueChips leagues={LEAGUES} selected={league} onSelect={setLeague} onDark />
+        )}
       </HeroHeader>
       <View style={styles.flex}>{body()}</View>
     </View>
@@ -142,6 +186,15 @@ const styles = StyleSheet.create({
   },
   columns: { gap: spacing.sm },
   cell: { flex: 1 },
+  sectionLabel: { ...typography.overline, color: colors.textMuted, marginBottom: spacing.xxs },
+  searchHint: {
+    ...typography.caption,
+    color: colors.textOnDarkMuted,
+    paddingHorizontal: spacing.md,
+    minHeight: sizes.touch - 4,
+    textAlignVertical: 'center',
+    paddingTop: spacing.sm,
+  },
   footer: {
     ...typography.caption,
     color: colors.textMuted,

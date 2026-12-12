@@ -9,20 +9,28 @@ import {
   favouritesReset,
 } from '../features/favourites/favouritesSlice';
 import { notesFileSchema, notesHydrated, notesReset } from '../features/notes/notesSlice';
+import {
+  initialProfileState,
+  profileHydrated,
+  profileReset,
+  profileSchema,
+} from '../features/profile/profileSlice';
 import { sportsApi } from '../features/teams/sportsApi';
 import { AUTH_BASE_URL, SESSION_TTL_MINUTES } from '../config/env';
 import { clearSession, isExpired, loadSession, saveSession } from '../lib/secureSession';
-import { readJson, storageKeys } from '../lib/storage';
+import { deleteAllPhotos } from '../features/notes/photoService';
+import { readJson, removeKeys, storageKeys } from '../lib/storage';
 
 const MS_PER_MINUTE = 60_000;
 const ME_TIMEOUT_MS = 15_000;
 
 async function loadUserData(userId: number) {
-  const [favourites, notes] = await Promise.all([
+  const [favourites, notes, profile] = await Promise.all([
     readJson(storageKeys.favourites(userId), favouritesFileSchema, []),
     readJson(storageKeys.notes(userId), notesFileSchema, {}),
+    readJson(storageKeys.profile(userId), profileSchema, initialProfileState),
   ]);
-  return [favouritesHydrated(favourites), notesHydrated(notes)] as const;
+  return [favouritesHydrated(favourites), notesHydrated(notes), profileHydrated(profile)] as const;
 }
 
 /** Clears every trace of the session: keystore, server caches and in-memory user data. */
@@ -32,7 +40,17 @@ export const signOut = createAsyncThunk('session/signOut', async (notice: string
   dispatch(sportsApi.util.resetApiState());
   dispatch(favouritesReset());
   dispatch(notesReset());
+  dispatch(profileReset());
   dispatch(signedOut(notice ? { notice } : undefined));
+});
+
+/** "Clear my data": wipes this user's favourites, notes, photos and preferences from the device. */
+export const clearLocalData = createAsyncThunk('session/clearLocalData', async (userId: number, { dispatch }) => {
+  deleteAllPhotos(userId);
+  await removeKeys([storageKeys.favourites(userId), storageKeys.notes(userId), storageKeys.profile(userId)]);
+  dispatch(favouritesReset());
+  dispatch(notesReset());
+  dispatch(profileReset());
 });
 
 export const signIn = createAsyncThunk<AuthUser, LoginRequest, { rejectValue: string }>(

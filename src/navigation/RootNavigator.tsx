@@ -10,6 +10,7 @@ import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { NoteEditorScreen } from '../features/notes/screens/NoteEditorScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
+import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
 import { HomeScreen } from '../features/teams/screens/HomeScreen';
 import { TeamDetailsScreen } from '../features/teams/screens/TeamDetailsScreen';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -124,6 +125,11 @@ export function RootNavigator() {
           <AppStack.Screen
             name="NoteEditor"
             component={NoteEditorScreen}
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+          <AppStack.Screen
+            name="EditProfile"
+            component={EditProfileScreen}
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
         </AppStack.Navigator>

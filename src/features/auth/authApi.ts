@@ -62,6 +62,10 @@ export const authApi = createApi({
     me: build.query<AuthUser, void>({
       query: () => '/auth/me',
     }),
+    updateProfile: build.mutation<AuthUser, { id: number; firstName: string; lastName: string }>({
+      // DummyJSON validates the request and echoes the result, but does not persist it.
+      query: ({ id, ...body }) => ({ url: `/users/${id}`, method: 'PUT', body }),
+    }),
     register: build.mutation<RegisterResponse, RegisterRequest>({
       // DummyJSON simulates this — the user is not actually persisted server-side.
       query: (body) => ({ url: '/users/add', method: 'POST', body }),
@@ -69,7 +73,7 @@ export const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation, useUpdateProfileMutation } = authApi;
 
 export function toAuthUser(source: AuthUser): AuthUser {
   return {
