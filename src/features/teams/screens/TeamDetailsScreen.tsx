@@ -16,13 +16,14 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import type { AppStackParamList, TeamDetailsProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
-import { colors, radii, shadow, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, shadow, sizes, spacing, typography } from '../../../theme/tokens';
 import { FavouriteButton } from '../../favourites/FavouriteButton';
 import { selectIsFavourite } from '../../favourites/favouritesSlice';
 import { NoteSection } from '../../notes/components/NoteSection';
 import { selectNote } from '../../notes/notesSlice';
 import { MatchesTab, SquadTab } from '../components/TeamTabs';
 import { useTeamByIdQuery } from '../sportsApi';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 const HERO_RATIO = 0.62;
 const HERO_MAX = 320;
@@ -36,6 +37,8 @@ const TABS = [
 ] as const;
 
 function Fact({ icon, label, value }: { icon: ComponentProps<typeof Feather>['name']; label: string; value?: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (!value) return null;
   return (
     <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
@@ -51,6 +54,8 @@ function Fact({ icon, label, value }: { icon: ComponentProps<typeof Feather>['na
 }
 
 export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { teamId } = route.params;
   const appNavigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
   const { data: team, isLoading, isError, refetch } = useTeamByIdQuery(teamId);
@@ -187,7 +192,7 @@ export function TeamDetailsScreen({ route, navigation }: TeamDetailsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingBottom: spacing.xxl },
   hero: { width: '100%', backgroundColor: colors.heroFallback },
@@ -206,7 +211,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   identity: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginTop: -56 },
-  badgeWrap: { borderRadius: radii.lg, backgroundColor: colors.surface, padding: spacing.xxs, ...shadow.card },
+  badgeWrap: { borderRadius: radii.lg, backgroundColor: colors.surface, padding: spacing.xxs, ...shadow.card, shadowColor: colors.shadow },
   identityText: { flex: 1, paddingBottom: spacing.xxs },
   overline: { ...typography.overline, color: colors.primary },
   name: { ...typography.title, color: colors.ink },
@@ -231,4 +236,4 @@ const styles = StyleSheet.create({
   body: { ...typography.body, color: colors.text },
   more: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: sizes.touch, alignSelf: 'flex-start' },
   moreText: { ...typography.bodyStrong, color: colors.primary },
-});
+}));

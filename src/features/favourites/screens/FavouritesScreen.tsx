@@ -1,17 +1,18 @@
 import { Feather } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View, type ListRenderItem } from 'react-native';
+import { FlatList, Pressable, Text, View, type ListRenderItem } from 'react-native';
 
 import { HeroHeader } from '../../../components/HeroHeader';
 import { Segmented } from '../../../components/Segmented';
 import { StateView } from '../../../components/StateView';
 import type { FavouritesScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
-import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, sizes, spacing, typography } from '../../../theme/tokens';
 import { favouriteSortChanged, type FavouriteSort } from '../../profile/profileSlice';
 import { TeamCard } from '../../teams/components/TeamCard';
 import { selectFavourites, type Favourite } from '../favouritesSlice';
 import { sortFavourites } from '../sortFavourites';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 const SORTS: readonly { value: FavouriteSort; label: string }[] = [
   { value: 'recent', label: 'Recent' },
@@ -20,6 +21,8 @@ const SORTS: readonly { value: FavouriteSort; label: string }[] = [
 ];
 
 export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourites'>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const favourites = useAppSelector(selectFavourites);
   const notes = useAppSelector((s) => s.notes.byTeamId);
@@ -109,7 +112,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.bg },
   list: {
     padding: spacing.md,
@@ -135,4 +138,4 @@ const styles = StyleSheet.create({
   filterOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   filterText: { ...typography.caption, fontSize: 14, color: colors.primary },
   filterTextOn: { color: colors.textOnPrimary },
-});
+}));

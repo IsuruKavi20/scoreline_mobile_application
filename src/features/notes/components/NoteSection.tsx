@@ -1,11 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button } from '../../../components/Button';
-import { colors, radii, spacing, typography } from '../../../theme/tokens';
+import { radii, spacing, typography } from '../../../theme/tokens';
 import type { TeamNote } from '../notesSlice';
 import { photoExists } from '../photoService';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 interface NoteSectionProps {
   isFavourite: boolean;
@@ -19,6 +20,8 @@ function formatDate(ms: number): string {
 
 /** The twist: personal notes & photos, only available for favourites. */
 export function NoteSection({ isFavourite, note, onEdit }: NoteSectionProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (!isFavourite) {
     return (
       <View style={[styles.card, styles.muted]}>
@@ -62,7 +65,7 @@ export function NoteSection({ isFavourite, note, onEdit }: NoteSectionProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
@@ -78,4 +81,4 @@ const styles = StyleSheet.create({
   date: { ...typography.caption, color: colors.textMuted },
   body: { ...typography.body, color: colors.text },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radii.md, backgroundColor: colors.surfaceAlt },
-});
+}));

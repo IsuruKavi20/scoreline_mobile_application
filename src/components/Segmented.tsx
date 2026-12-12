@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { haptics } from '../lib/haptics';
-import { colors, radii, sizes, spacing, typography } from '../theme/tokens';
+import { radii, sizes, spacing, typography } from '../theme/tokens';
+import { createThemedStyles } from '../theme/ThemeProvider';
 
 interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
@@ -12,6 +13,7 @@ interface SegmentedProps<T extends string> {
 
 /** iOS-style segmented control used for tabs and sort options. */
 export function Segmented<T extends string>({ options, value, onChange, accessibilityLabel }: SegmentedProps<T>) {
+  const styles = useStyles();
   return (
     <View style={styles.track} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {options.map((o) => {
@@ -38,7 +40,7 @@ export function Segmented<T extends string>({ options, value, onChange, accessib
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   track: {
     flexDirection: 'row',
     padding: spacing.xxs,
@@ -63,4 +65,4 @@ const styles = StyleSheet.create({
   },
   label: { ...typography.caption, fontSize: 14, color: colors.textMuted },
   labelActive: { color: colors.ink, fontWeight: '700' },
-});
+}));

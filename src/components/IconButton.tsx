@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { colors, radii, sizes } from '../theme/tokens';
+import { radii, sizes } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface IconButtonProps {
   icon: ComponentProps<typeof Feather>['name'];
@@ -19,11 +20,13 @@ export function IconButton({
   icon,
   accessibilityLabel,
   onPress,
-  color = colors.text,
-  background = colors.transparent,
+  color,
+  background,
   selected,
   testID,
 }: IconButtonProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       testID={testID}
@@ -32,14 +35,14 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={selected === undefined ? undefined : { selected }}
       hitSlop={4}
-      style={({ pressed }) => [styles.base, { backgroundColor: background }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.base, { backgroundColor: background ?? colors.transparent }, pressed && styles.pressed]}
     >
-      <Feather name={icon} size={sizes.iconLg} color={color} />
+      <Feather name={icon} size={sizes.iconLg} color={color ?? colors.text} />
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(() => ({
   base: {
     width: sizes.touch,
     height: sizes.touch,
@@ -48,4 +51,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.6, transform: [{ scale: 0.94 }] },
-});
+}));

@@ -1,7 +1,8 @@
 import { Feather } from '@expo/vector-icons';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
-import { colors, radii, sizes, spacing, typography } from '../theme/tokens';
+import { radii, sizes, spacing, typography } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface SearchBarProps {
   value: string;
@@ -12,6 +13,8 @@ interface SearchBarProps {
 
 /** Glass search field designed to sit on the dark hero header. */
 export function SearchBar({ value, onChangeText, placeholder, maxLength = 40 }: SearchBarProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.wrap}>
       <Feather name="search" size={sizes.icon} color={colors.textOnDarkMuted} />
@@ -42,7 +45,7 @@ export function SearchBar({ value, onChangeText, placeholder, maxLength = 40 }: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   wrap: {
     marginHorizontal: spacing.md,
     flexDirection: 'row',
@@ -57,4 +60,4 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, ...typography.body, color: colors.textOnPrimary, paddingVertical: spacing.sm },
   clear: { width: sizes.touch, height: sizes.touch, alignItems: 'center', justifyContent: 'center' },
-});
+}));

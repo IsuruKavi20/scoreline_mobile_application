@@ -1,11 +1,12 @@
 import { Feather } from '@expo/vector-icons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { TeamBadge } from '../../../components/TeamBadge';
-import { colors, radii, shadow, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, shadow, sizes, spacing, typography } from '../../../theme/tokens';
 import { FavouriteButton } from '../../favourites/FavouriteButton';
 import type { Team } from '../types';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 interface TeamCardProps {
   team: Pick<Team, 'id' | 'name' | 'league' | 'badge'> & Partial<Team>;
@@ -15,6 +16,8 @@ interface TeamCardProps {
 }
 
 function TeamCardBase({ team, onPress, hasNote = false }: TeamCardProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const meta = [team.stadium, team.formedYear ? `Est. ${team.formedYear}` : undefined]
     .filter(Boolean)
     .join('  ·  ');
@@ -67,14 +70,14 @@ function TeamCardBase({ team, onPress, hasNote = false }: TeamCardProps) {
 
 export const TeamCard = memo(TeamCardBase);
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     overflow: 'hidden',
-    ...shadow.card,
+    ...shadow.card, shadowColor: colors.shadow,
   },
   accent: { width: 4, alignSelf: 'stretch' },
   body: {
@@ -105,4 +108,4 @@ const styles = StyleSheet.create({
   },
   noteTagText: { ...typography.caption, fontSize: 11, color: colors.primary },
   action: { paddingHorizontal: spacing.sm },
-});
+}));

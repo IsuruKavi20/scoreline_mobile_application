@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, type DimensionValue } from 'react-native';
+import { AccessibilityInfo, Animated, type DimensionValue } from 'react-native';
 
-import { colors, radii } from '../theme/tokens';
+import { radii } from '../theme/tokens';
+import { createThemedStyles } from '../theme/ThemeProvider';
 
 interface SkeletonProps {
   width?: DimensionValue;
@@ -11,6 +12,7 @@ interface SkeletonProps {
 
 /** Pulsing placeholder; honours the OS "reduce motion" setting. */
 export function Skeleton({ width = '100%', height, radius = radii.sm }: SkeletonProps) {
+  const styles = useStyles();
   const [opacity] = useState(() => new Animated.Value(0.6));
 
   useEffect(() => {
@@ -43,6 +45,6 @@ export function Skeleton({ width = '100%', height, radius = radii.sm }: Skeleton
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   block: { backgroundColor: colors.skeleton },
-});
+}));

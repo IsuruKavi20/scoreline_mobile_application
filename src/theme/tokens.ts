@@ -1,36 +1,11 @@
+import { lightColors } from './palettes';
+
 /**
  * Design tokens — the single source of truth for colour, spacing,
  * typography, radii and sizing. No hex values should appear outside this file.
  */
-export const colors = {
-  bg: '#F5F6FA',
-  surface: '#FFFFFF',
-  surfaceAlt: '#EEF0F7',
-  ink: '#0B1220',
-  text: '#1C2333',
-  textMuted: '#667085',
-  textOnPrimary: '#FFFFFF',
-  primary: '#3730A3',
-  primarySoft: '#E0E7FF',
-  accent: '#E11D48',
-  accentSoft: '#FFE4E6',
-  accentBright: '#A5F3FC',
-  success: '#047857',
-  successSoft: '#D1FAE5',
-  danger: '#B42318',
-  dangerSoft: '#FEE4E2',
-  warning: '#B54708',
-  border: '#E4E7EC',
-  skeleton: '#E6E8F0',
-  overlay: 'rgba(11, 18, 32, 0.55)',
-  heroFallback: '#1E1B4B',
-  heroStart: '#312E81',
-  heroEnd: '#0B1220',
-  glass: 'rgba(255, 255, 255, 0.10)',
-  glassBorder: 'rgba(255, 255, 255, 0.18)',
-  textOnDarkMuted: 'rgba(255, 255, 255, 0.72)',
-  transparent: 'transparent',
-} as const;
+/** @deprecated Static light palette — components should use useTheme().colors. */
+export const colors = lightColors;
 
 export const spacing = {
   xxs: 4,
@@ -85,7 +60,6 @@ export const sizes = {
 
 export const shadow = {
   card: {
-    shadowColor: colors.ink,
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
@@ -93,5 +67,3 @@ export const shadow = {
   },
 } as const;
 
-export const theme = { colors, spacing, radii, typography, sizes, shadow };
-export type Theme = typeof theme;

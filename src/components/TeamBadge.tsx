@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radii, sizes } from '../theme/tokens';
+import { radii, sizes } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface TeamBadgeProps {
   uri?: string;
@@ -10,6 +11,8 @@ interface TeamBadgeProps {
 }
 
 export function TeamBadge({ uri, size = sizes.badge }: TeamBadgeProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.wrap, { width: size, height: size }]}>
       {uri ? (
@@ -27,7 +30,7 @@ export function TeamBadge({ uri, size = sizes.badge }: TeamBadgeProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   wrap: {
     borderRadius: radii.md,
     backgroundColor: colors.surfaceAlt,
@@ -36,4 +39,4 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   image: { width: '100%', height: '100%' },
-});
+}));

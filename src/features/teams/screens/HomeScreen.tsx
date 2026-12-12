@@ -3,7 +3,6 @@ import {
   FlatList,
   Keyboard,
   RefreshControl,
-  StyleSheet,
   Text,
   useWindowDimensions,
   View,
@@ -17,7 +16,7 @@ import { StateView } from '../../../components/StateView';
 import { useDebouncedValue } from '../../../lib/useDebouncedValue';
 import type { HomeScreenProps } from '../../../navigation/types';
 import { useAppSelector } from '../../../store';
-import { colors, sizes, spacing, typography } from '../../../theme/tokens';
+import { sizes, spacing, typography } from '../../../theme/tokens';
 import { selectDisplayName } from '../../profile/profileSlice';
 import { LeagueChips } from '../components/LeagueChips';
 import { TeamCard } from '../components/TeamCard';
@@ -25,6 +24,7 @@ import { TeamCardSkeleton } from '../components/TeamCardSkeleton';
 import { LEAGUES } from '../leagues';
 import { SEARCH_MIN_LENGTH, useSearchTeamsQuery, useTeamsByLeagueQuery } from '../sportsApi';
 import type { Team } from '../types';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 const SKELETON_COUNT = 6;
 const SEARCH_DEBOUNCE_MS = 450;
@@ -36,6 +36,8 @@ function greeting(hour: number): string {
 }
 
 export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const defaultLeague = useAppSelector((s) => s.profile.defaultLeague);
   const [league, setLeague] = useState(defaultLeague);
   const [query, setQuery] = useState('');
@@ -71,7 +73,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
         <TeamCard team={item} onPress={openTeam} hasNote={Boolean(notes[item.id])} />
       </View>
     ),
-    [openTeam, notes],
+    [openTeam, notes, styles.cell],
   );
 
   const leagueLabel = LEAGUES.find((l) => l.name === league)?.label ?? league;
@@ -173,7 +175,7 @@ export function HomeScreen({ navigation }: HomeScreenProps<'Home'>) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   list: {
@@ -201,4 +203,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: spacing.md,
   },
-});
+}));

@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Pressable, ScrollView, Text } from 'react-native';
 
 import { haptics } from '../../../lib/haptics';
-import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, sizes, spacing, typography } from '../../../theme/tokens';
 import type { League } from '../leagues';
+import { createThemedStyles } from '../../../theme/ThemeProvider';
 
 interface LeagueChipsProps {
   /** Light chips for use on the dark hero header. */
@@ -13,6 +14,7 @@ interface LeagueChipsProps {
 }
 
 export function LeagueChips({ leagues, selected, onSelect, onDark = false }: LeagueChipsProps) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -55,7 +57,7 @@ export function LeagueChips({ leagues, selected, onSelect, onDark = false }: Lea
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   scroller: { flexGrow: 0, flexShrink: 0 },
   row: { alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   chip: {
@@ -69,12 +71,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipActive: { backgroundColor: colors.inverse, borderColor: colors.inverse },
   chipDark: { backgroundColor: colors.glass, borderColor: colors.glassBorder },
   chipActiveDark: { backgroundColor: colors.surface, borderColor: colors.surface },
   pressed: { opacity: 0.7 },
   label: { ...typography.caption, fontSize: 14, color: colors.text },
-  labelActive: { color: colors.textOnPrimary },
+  labelActive: { color: colors.onInverse },
   labelDark: { color: colors.textOnPrimary },
   labelActiveDark: { color: colors.ink, fontWeight: '700' },
-});
+}));

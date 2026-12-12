@@ -15,16 +15,21 @@ import { safeHttpsUrl } from '../../lib/sanitize';
 import type { AppStackParamList } from '../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { clearLocalData, signOut } from '../../store/session';
-import { colors, radii, shadow, sizes, spacing, typography } from '../../theme/tokens';
+import { radii, shadow, sizes, spacing, typography } from '../../theme/tokens';
 import { selectNotesCount } from '../notes/notesSlice';
 import { photoExists } from '../notes/photoService';
 import { LeagueChips } from '../teams/components/LeagueChips';
 import { LEAGUES } from '../teams/leagues';
+import { Segmented } from '../../components/Segmented';
+import { themeModeChanged, type ThemeMode } from '../settings/settingsSlice';
 import { defaultLeagueChanged, hapticsToggled, selectDisplayName } from './profileSlice';
+import { createThemedStyles, useTheme } from '../../theme/ThemeProvider';
 
 type IconName = ComponentProps<typeof Feather>['name'];
 
 function Stat({ value, label, icon }: { value: number; label: string; icon: IconName }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <Feather name={icon} size={18} color={colors.primary} />
@@ -35,6 +40,7 @@ function Stat({ value, label, icon }: { value: number; label: string; icon: Icon
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle} accessibilityRole="header">
@@ -55,6 +61,8 @@ interface RowProps {
 }
 
 function Row({ icon, label, detail, tone = 'default', onPress, right }: RowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const color = tone === 'danger' ? colors.danger : tone === 'success' ? colors.success : colors.primary;
   const content = (
     <>
@@ -89,10 +97,22 @@ function Row({ icon, label, detail, tone = 'default', onPress, right }: RowProps
   );
 }
 
-const Divider = () => <View style={styles.divider} />;
+function Divider() {
+  const styles = useStyles();
+  return <View style={styles.divider} />;
+}
+
+const THEME_OPTIONS: readonly { value: ThemeMode; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 export function ProfileScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
+  const themeMode = useAppSelector((s) => s.settings.themeMode);
   const toast = useToast();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
@@ -185,6 +205,21 @@ export function ProfileScreen() {
             }}
           />
           <Divider />
+          <View style={styles.prefBlock}>
+            <Text style={styles.rowLabel}>Appearance</Text>
+            <Text style={styles.rowDetail}>System follows your phone&apos;s light or dark setting.</Text>
+          </View>
+          <View style={styles.prefControl}>
+            <Segmented
+              options={THEME_OPTIONS}
+              value={themeMode}
+              onChange={(mode) => {
+                dispatch(themeModeChanged(mode));
+              }}
+              accessibilityLabel="Appearance"
+            />
+          </View>
+          <Divider />
           <Row
             icon="smartphone"
             label="Haptic feedback"
@@ -234,7 +269,7 @@ export function ProfileScreen() {
 
 const ICON_BOX = 36;
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingBottom: spacing.xxl },
   banner: { paddingBottom: spacing.xl + spacing.md, borderBottomLeftRadius: radii.xl, borderBottomRightRadius: radii.xl, overflow: 'hidden' },
@@ -269,13 +304,14 @@ const styles = StyleSheet.create({
   editText: { ...typography.button, fontSize: 14, color: colors.textOnPrimary },
   content: { marginTop: -spacing.xl, padding: spacing.md, gap: spacing.lg, width: '100%', maxWidth: sizes.maxContentWidth, alignSelf: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, alignItems: 'center', gap: 2, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface, ...shadow.card },
+  stat: { flex: 1, alignItems: 'center', gap: 2, padding: spacing.md, borderRadius: radii.lg, backgroundColor: colors.surface, ...shadow.card, shadowColor: colors.shadow },
   statValue: { ...typography.title, color: colors.ink },
   statLabel: { ...typography.caption, color: colors.textMuted },
   section: { gap: spacing.xs },
   sectionTitle: { ...typography.overline, color: colors.textMuted, paddingHorizontal: spacing.xxs },
   card: { backgroundColor: colors.surface, borderRadius: radii.lg, overflow: 'hidden', paddingVertical: spacing.xxs },
   prefBlock: { paddingHorizontal: spacing.md, paddingTop: spacing.sm, gap: 2 },
+  prefControl: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: sizes.touch + spacing.md, paddingHorizontal: spacing.md },
   rowIcon: { width: ICON_BOX, height: ICON_BOX, borderRadius: radii.sm, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   rowIconDanger: { backgroundColor: colors.dangerSoft },
@@ -287,4 +323,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: spacing.md + ICON_BOX + spacing.sm },
   footer: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
-});
+}));

@@ -1,7 +1,7 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Banner } from '../../../components/Banner';
@@ -13,7 +13,8 @@ import { confirmDestructive } from '../../../lib/confirm';
 import { haptics } from '../../../lib/haptics';
 import type { AppStackScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
-import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 import { validateNote } from '../noteValidation';
 import { noteDeleted, noteSaved, selectNote } from '../notesSlice';
 import { deletePhoto, persistPhoto, photoExists, pickPhoto, type PhotoSource } from '../photoService';
@@ -23,6 +24,8 @@ type PermissionProblem = { source: PhotoSource; blocked: boolean } | null;
 const SOURCE_NAME: Record<PhotoSource, string> = { camera: 'camera', library: 'photo library' };
 
 export function NoteEditorScreen({ route, navigation }: AppStackScreenProps<'NoteEditor'>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { teamId, teamName } = route.params;
   const dispatch = useAppDispatch();
   const userId = useAppSelector((s) => s.auth.user?.id);
@@ -183,7 +186,7 @@ export function NoteEditorScreen({ route, navigation }: AppStackScreenProps<'Not
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs, paddingVertical: spacing.xs },
@@ -209,4 +212,4 @@ const styles = StyleSheet.create({
   permission: { gap: spacing.xs },
   counter: { ...typography.caption, color: colors.textMuted, textAlign: 'right', marginTop: -spacing.xs },
   counterWarn: { color: colors.warning },
-});
+}));

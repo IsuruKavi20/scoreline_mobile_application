@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import { SPORTS_BASE_URL } from '../../config/env';
-import { mapMatch, mapPlayer, sortSquad, type EventDto, type Match, type Player, type PlayerDto } from './mapExtras';
+import { mapMatch, mapPlayer, mapPlayerDetail, sortSquad, type PlayerDetail, type EventDto, type Match, type Player, type PlayerDto } from './mapExtras';
 import { isValidTeamId, mapTeams } from './mapTeam';
 import type { Team, TeamsResponse } from './types';
 
@@ -68,6 +68,15 @@ export const sportsApi = createApi({
         return { data: sortSquad(rows.map((r) => mapPlayer(r)).filter((p): p is Player => p !== null)) };
       },
     }),
+    playerById: build.query<PlayerDetail | null, string>({
+      queryFn: async (id, _api, _extra, baseQuery) => {
+        if (!isValidTeamId(id)) return { error: { status: 'CUSTOM_ERROR', error: 'Invalid player id' } };
+        const result = await baseQuery(`lookupplayer.php?id=${id}`);
+        if (result.error) return { error: result.error };
+        const row = (result.data as { players?: PlayerDto[] | null }).players?.[0];
+        return { data: row ? mapPlayerDetail(row) : null };
+      },
+    }),
   }),
 });
 
@@ -77,6 +86,7 @@ export const {
   useTeamByIdQuery,
   useTeamMatchesQuery,
   useTeamPlayersQuery,
+  usePlayerByIdQuery,
 } = sportsApi;
 
 export { SEARCH_MIN_LENGTH };

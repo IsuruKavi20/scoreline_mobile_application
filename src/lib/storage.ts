@@ -12,6 +12,8 @@ export const storageKeys = {
   favourites: (userId: number) => `@scoreline/favourites/v1/${userId}`,
   notes: (userId: number) => `@scoreline/notes/v1/${userId}`,
   profile: (userId: number) => `@scoreline/profile/v1/${userId}`,
+  /** Device-wide, non-personal settings (theme, onboarding seen). */
+  device: '@scoreline/device/v1',
 };
 
 export async function readJson<T>(key: string, schema: ZodType<T>, fallback: T): Promise<T> {

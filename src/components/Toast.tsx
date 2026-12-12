@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, sizes, spacing, typography } from '../theme/tokens';
+import { radii, sizes, spacing, typography } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface ToastOptions {
   message: string;
@@ -27,6 +28,8 @@ export function useToast(): ToastApi {
 
 /** Snackbar-style feedback with an optional action (e.g. Undo). */
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [toast, setToast] = useState<(ToastOptions & { id: number }) | null>(null);
   const [anim] = useState(() => new Animated.Value(0));
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -66,7 +69,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           ]}
         >
           <View style={styles.toast} accessibilityLiveRegion="polite">
-            <Feather name={toast.icon ?? 'check-circle'} size={18} color={colors.textOnPrimary} />
+            <Feather name={toast.icon ?? 'check-circle'} size={18} color={colors.onInverse} />
             <Text style={styles.message} numberOfLines={2}>
               {toast.message}
             </Text>
@@ -90,7 +93,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   host: { position: 'absolute', left: spacing.md, right: spacing.md, alignItems: 'center' },
   toast: {
     width: '100%',
@@ -102,14 +105,14 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xs,
     minHeight: sizes.touch + spacing.xs,
     borderRadius: radii.md,
-    backgroundColor: colors.ink,
-    shadowColor: colors.ink,
+    backgroundColor: colors.inverse,
+    shadowColor: colors.shadow,
     shadowOpacity: 0.25,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
-  message: { ...typography.body, color: colors.textOnPrimary, flex: 1 },
+  message: { ...typography.body, color: colors.onInverse, flex: 1 },
   action: { minHeight: sizes.touch, paddingHorizontal: spacing.md, justifyContent: 'center' },
-  actionText: { ...typography.button, color: colors.primarySoft },
-});
+  actionText: { ...typography.button, color: colors.inverseAccent },
+}));

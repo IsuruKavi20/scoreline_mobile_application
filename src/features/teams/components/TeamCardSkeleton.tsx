@@ -1,9 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Skeleton } from '../../../components/Skeleton';
-import { colors, radii, sizes, spacing } from '../../../theme/tokens';
+import { radii, sizes, spacing } from '../../../theme/tokens';
+import { createThemedStyles } from '../../../theme/ThemeProvider';
 
 export function TeamCardSkeleton() {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Skeleton width={sizes.badge} height={sizes.badge} radius={radii.md} />
@@ -16,7 +18,7 @@ export function TeamCardSkeleton() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -26,4 +28,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
   },
   lines: { flex: 1, gap: spacing.xs },
-});
+}));

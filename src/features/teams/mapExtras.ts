@@ -28,6 +28,25 @@ export interface PlayerDto {
   dateBorn?: string | null;
   strCutout?: string | null;
   strThumb?: string | null;
+  strTeam?: string | null;
+  strHeight?: string | null;
+  strWeight?: string | null;
+  strBirthLocation?: string | null;
+  strDescriptionEN?: string | null;
+  strFanart1?: string | null;
+  strSide?: string | null;
+  strStatus?: string | null;
+}
+
+export interface PlayerDetail extends Player {
+  team?: string;
+  height?: string;
+  weight?: string;
+  birthPlace?: string;
+  bornOn?: string;
+  description?: string;
+  fanart?: string;
+  foot?: string;
 }
 
 export interface MatchSide {
@@ -144,4 +163,21 @@ export function sortSquad(players: Player[]): Player[] {
     const staffDiff = Number(STAFF.test(a.position)) - Number(STAFF.test(b.position));
     return staffDiff !== 0 ? staffDiff : a.name.localeCompare(b.name);
   });
+}
+
+export function mapPlayerDetail(dto: PlayerDto, now?: Date): PlayerDetail | null {
+  const base = mapPlayer(dto, now);
+  if (!base) return null;
+  return {
+    ...base,
+    photo: safeHttpsUrl(dto.strCutout) ?? safeHttpsUrl(dto.strThumb),
+    team: cleanString(dto.strTeam),
+    height: cleanString(dto.strHeight),
+    weight: cleanString(dto.strWeight),
+    birthPlace: cleanString(dto.strBirthLocation),
+    bornOn: dto.dateBorn && /^\d{4}-\d{2}-\d{2}$/.test(dto.dateBorn) ? dto.dateBorn : undefined,
+    description: cleanString(dto.strDescriptionEN),
+    fanart: safeHttpsUrl(dto.strFanart1),
+    foot: cleanString(dto.strSide),
+  };
 }

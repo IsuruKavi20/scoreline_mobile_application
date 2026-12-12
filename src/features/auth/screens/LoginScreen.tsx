@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { Pressable, Text, View, type TextInput } from 'react-native';
 
 import { Banner } from '../../../components/Banner';
 import { Button } from '../../../components/Button';
@@ -10,10 +10,11 @@ import { TextField } from '../../../components/TextField';
 import type { AuthScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
 import { signIn } from '../../../store/session';
-import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, sizes, spacing, typography } from '../../../theme/tokens';
 import { noticeCleared } from '../authSlice';
 import { AuthLayout } from '../components/AuthLayout';
 import { loginSchema, type LoginForm } from '../schemas';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 type InputRef = ComponentRef<typeof TextInput>;
 
@@ -22,6 +23,8 @@ const DEMO_USERNAME = 'emilys';
 const DEMO_PASSWORD = 'emilyspass';
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const notice = useAppSelector((s) => s.auth.notice);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -134,7 +137,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   hint: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -150,4 +153,4 @@ const styles = StyleSheet.create({
   mono: { fontWeight: '700', color: colors.text },
   footer: { gap: spacing.xs, marginTop: spacing.md, alignItems: 'stretch' },
   footerText: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
-});
+}));

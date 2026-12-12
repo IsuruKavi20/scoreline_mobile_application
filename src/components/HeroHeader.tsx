@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, spacing, typography } from '../theme/tokens';
+import { radii, spacing, typography } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface HeroHeaderProps {
   eyebrow?: string;
@@ -14,6 +15,8 @@ interface HeroHeaderProps {
 
 /** Dark gradient header shared by the main tabs — gives every tab the same identity. */
 export function HeroHeader({ eyebrow, title, subtitle, children }: HeroHeaderProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <LinearGradient
@@ -36,7 +39,7 @@ export function HeroHeader({ eyebrow, title, subtitle, children }: HeroHeaderPro
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   hero: {
     paddingBottom: spacing.md,
     borderBottomLeftRadius: radii.xl,
@@ -58,4 +61,4 @@ const styles = StyleSheet.create({
   eyebrow: { ...typography.caption, color: colors.textOnDarkMuted },
   title: { ...typography.display, color: colors.textOnPrimary },
   subtitle: { ...typography.caption, color: colors.textOnDarkMuted },
-});
+}));

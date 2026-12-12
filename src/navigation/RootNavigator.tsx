@@ -1,9 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
+import { DarkTheme, DefaultTheme, NavigationContainer, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 import { LoginScreen } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
@@ -15,7 +15,8 @@ import { HomeScreen } from '../features/teams/screens/HomeScreen';
 import { TeamDetailsScreen } from '../features/teams/screens/TeamDetailsScreen';
 import { useAppDispatch, useAppSelector } from '../store';
 import { restoreSession } from '../store/session';
-import { colors, typography } from '../theme/tokens';
+import { loadDeviceSettings } from '../features/settings/settingsSlice';
+import { typography } from '../theme/tokens';
 import type {
   AppStackParamList,
   AppTabParamList,
@@ -23,6 +24,8 @@ import type {
   FavouritesStackParamList,
   HomeStackParamList,
 } from './types';
+import type { Palette } from '../theme/palettes';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 const AuthStack = createNativeStackNavigator<AuthStackParamList>();
 const AppStack = createNativeStackNavigator<AppStackParamList>();
@@ -30,17 +33,21 @@ const Tabs = createBottomTabNavigator<AppTabParamList>();
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const FavStack = createNativeStackNavigator<FavouritesStackParamList>();
 
-const navTheme: Theme = {
-  ...DefaultTheme,
+function buildNavTheme(colors: Palette, isDark: boolean): Theme {
+  const base = isDark ? DarkTheme : DefaultTheme;
+  return {
+  ...base,
+  dark: isDark,
   colors: {
-    ...DefaultTheme.colors,
+    ...base.colors,
     primary: colors.primary,
     background: colors.bg,
     card: colors.surface,
     text: colors.ink,
     border: colors.border,
   },
-};
+  };
+}
 
 const noHeader = { headerShown: false } as const;
 
@@ -69,6 +76,8 @@ const TAB_ICONS: Record<keyof AppTabParamList, 'home' | 'heart' | 'user'> = {
 };
 
 function TabsScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const favouriteCount = useAppSelector((s) => s.favourites.items.length);
   return (
     <Tabs.Navigator
@@ -97,6 +106,8 @@ function TabsScreen() {
 }
 
 function Splash() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.splash} accessibilityLabel="Loading Scoreline">
       <Feather name="activity" size={40} color={colors.primary} />
@@ -108,12 +119,16 @@ function Splash() {
 export function RootNavigator() {
   const dispatch = useAppDispatch();
   const status = useAppSelector((s) => s.auth.status);
+  const settingsReady = useAppSelector((s) => s.settings.hydrated);
+  const { colors, isDark } = useTheme();
+  const navTheme = useMemo(() => buildNavTheme(colors, isDark), [colors, isDark]);
 
   useEffect(() => {
+    dispatch(loadDeviceSettings());
     dispatch(restoreSession());
   }, [dispatch]);
 
-  if (status === 'restoring') return <Splash />;
+  if (status === 'restoring' || !settingsReady) return <Splash />;
 
   return (
     <NavigationContainer theme={navTheme}>
@@ -143,8 +158,8 @@ export function RootNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   splash: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, backgroundColor: colors.bg },
   tabBar: { borderTopColor: colors.border, backgroundColor: colors.surface },
   badge: { backgroundColor: colors.accent, color: colors.textOnPrimary, fontSize: 11 },
-});
+}));

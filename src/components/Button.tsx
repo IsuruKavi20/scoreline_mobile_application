@@ -1,8 +1,10 @@
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { colors, radii, sizes, spacing, typography } from '../theme/tokens';
+import { radii, sizes, spacing, typography } from '../theme/tokens';
+import type { Palette } from '../theme/palettes';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -17,12 +19,12 @@ interface ButtonProps {
   testID?: string;
 }
 
-const PALETTE: Record<Variant, { bg: string; fg: string; border: string }> = {
+const variantColours = (colors: Palette): Record<Variant, { bg: string; fg: string; border: string }> => ({
   primary: { bg: colors.primary, fg: colors.textOnPrimary, border: colors.primary },
   secondary: { bg: colors.primarySoft, fg: colors.primary, border: colors.primarySoft },
   ghost: { bg: colors.transparent, fg: colors.primary, border: colors.border },
   danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
-};
+});
 
 export function Button({
   label,
@@ -34,7 +36,9 @@ export function Button({
   accessibilityHint,
   testID,
 }: ButtonProps) {
-  const palette = PALETTE[variant];
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const palette = variantColours(colors)[variant];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -67,7 +71,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(() => ({
   base: {
     minHeight: sizes.touch + 4,
     borderRadius: radii.md,
@@ -80,4 +84,4 @@ const styles = StyleSheet.create({
   label: { ...typography.button },
   pressed: { opacity: 0.85, transform: [{ scale: 0.99 }] },
   inactive: { opacity: 0.55 },
-});
+}));

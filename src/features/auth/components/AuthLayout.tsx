@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, radii, spacing, typography } from '../../../theme/tokens';
+import { radii, spacing, typography } from '../../../theme/tokens';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 interface AuthLayoutProps {
   title: string;
@@ -29,6 +30,7 @@ const ENTRANCE_MS = 520;
 
 /** Pitch markings drawn with plain views — decorative only, hidden from screen readers. */
 function PitchMarkings() {
+  const styles = useStyles();
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.halfway} />
@@ -47,6 +49,8 @@ function PitchMarkings() {
  * wordmark, and the form on a white sheet that slides up on mount.
  */
 export function AuthLayout({ title, subtitle, kicker = 'EVERY TEAM · EVERY MATCH', children }: AuthLayoutProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [enter] = useState(() => new Animated.Value(0));
 
@@ -127,7 +131,7 @@ export function AuthLayout({ title, subtitle, kicker = 'EVERY TEAM · EVERY MATC
 const LINE = 'rgba(255, 255, 255, 0.09)';
 const CIRCLE = 240;
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   root: { flex: 1, backgroundColor: colors.heroEnd },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: spacing.md, gap: spacing.lg },
@@ -193,4 +197,4 @@ const styles = StyleSheet.create({
   sheetHeader: { gap: spacing.xxs },
   title: { ...typography.title, color: colors.ink },
   subtitle: { ...typography.body, color: colors.textMuted },
-});
+}));

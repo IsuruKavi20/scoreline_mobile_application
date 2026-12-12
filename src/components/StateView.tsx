@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme/tokens';
+import { radii, spacing, typography } from '../theme/tokens';
 import { Button } from './Button';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 type StateViewProps =
   | { kind: 'loading'; message?: string }
@@ -19,6 +20,8 @@ type StateViewProps =
 
 /** One consistent component for loading / error / empty states across the app. */
 export function StateView(props: StateViewProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (props.kind === 'loading') {
     return (
       <View style={styles.container} accessibilityLiveRegion="polite">
@@ -50,7 +53,7 @@ export function StateView(props: StateViewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   container: {
     flexGrow: 1,
     alignItems: 'center',
@@ -76,4 +79,4 @@ const styles = StyleSheet.create({
     maxWidth: 320,
     marginBottom: spacing.xs,
   },
-});
+}));

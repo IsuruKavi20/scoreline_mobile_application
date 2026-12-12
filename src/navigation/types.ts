@@ -14,11 +14,13 @@ export type AuthStackParamList = {
 export type HomeStackParamList = {
   Home: undefined;
   TeamDetails: { teamId: string };
+  PlayerDetails: { playerId: string };
 };
 
 export type FavouritesStackParamList = {
   Favourites: undefined;
   TeamDetails: { teamId: string };
+  PlayerDetails: { playerId: string };
 };
 
 export type AppTabParamList = {
@@ -31,6 +33,7 @@ export type AppStackParamList = {
   Tabs: NavigatorScreenParams<AppTabParamList>;
   NoteEditor: { teamId: string; teamName: string };
   EditProfile: undefined;
+  Compare: { firstId?: string } | undefined;
 };
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<
@@ -60,4 +63,6 @@ export type AppStackScreenProps<T extends keyof AppStackParamList> = NativeStack
 >;
 
 /** Details is mounted in both Home and Favourites stacks with identical params. */
+export type PlayerDetailsProps = HomeScreenProps<'PlayerDetails'> | FavouritesScreenProps<'PlayerDetails'>;
+
 export type TeamDetailsProps = HomeScreenProps<'TeamDetails'> | FavouritesScreenProps<'TeamDetails'>;

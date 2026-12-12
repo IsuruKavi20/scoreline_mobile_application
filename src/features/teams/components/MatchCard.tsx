@@ -1,8 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TeamBadge } from '../../../components/TeamBadge';
-import { colors, radii, spacing, typography } from '../../../theme/tokens';
+import { radii, spacing, typography } from '../../../theme/tokens';
 import { matchOutcome, type Match, type MatchOutcome, type MatchSide } from '../mapExtras';
+import type { Palette } from '../../../theme/palettes';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 interface MatchCardProps {
   title: string;
@@ -10,12 +12,12 @@ interface MatchCardProps {
   teamId: string;
 }
 
-const OUTCOME: Record<MatchOutcome, { label: string; bg: string; fg: string }> = {
+const outcomeStyle = (colors: Palette): Record<MatchOutcome, { label: string; bg: string; fg: string }> => ({
   win: { label: 'WIN', bg: colors.successSoft, fg: colors.success },
   loss: { label: 'LOSS', bg: colors.dangerSoft, fg: colors.danger },
   draw: { label: 'DRAW', bg: colors.surfaceAlt, fg: colors.textMuted },
   upcoming: { label: 'UPCOMING', bg: colors.primarySoft, fg: colors.primary },
-};
+});
 
 function formatKickoff(ms: number | undefined): string | undefined {
   if (!ms) return undefined;
@@ -29,6 +31,7 @@ function formatKickoff(ms: number | undefined): string | undefined {
 }
 
 function Side({ side, align }: { side: MatchSide; align: 'left' | 'right' }) {
+  const styles = useStyles();
   return (
     <View style={[styles.side, align === 'right' && styles.sideRight]}>
       <TeamBadge uri={side.badge} size={44} />
@@ -40,8 +43,10 @@ function Side({ side, align }: { side: MatchSide; align: 'left' | 'right' }) {
 }
 
 export function MatchCard({ title, match, teamId }: MatchCardProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const outcome = matchOutcome(match, teamId);
-  const tag = OUTCOME[outcome];
+  const tag = outcomeStyle(colors)[outcome];
   const hasScore = outcome !== 'upcoming';
   const when = formatKickoff(match.kickoff);
   const summary = hasScore
@@ -76,7 +81,7 @@ export function MatchCard({ title, match, teamId }: MatchCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
@@ -99,4 +104,4 @@ const styles = StyleSheet.create({
   dash: { color: colors.textMuted },
   vs: { ...typography.subtitle, color: colors.textMuted },
   meta: { ...typography.caption, color: colors.textMuted, textAlign: 'center' },
-});
+}));

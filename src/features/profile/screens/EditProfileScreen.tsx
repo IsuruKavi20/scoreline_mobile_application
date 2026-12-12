@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { shallowEqual } from 'react-redux';
 
@@ -16,15 +16,18 @@ import { haptics } from '../../../lib/haptics';
 import { safeHttpsUrl } from '../../../lib/sanitize';
 import type { AppStackScreenProps } from '../../../navigation/types';
 import { useAppDispatch, useAppSelector } from '../../../store';
-import { colors, radii, sizes, spacing, typography } from '../../../theme/tokens';
+import { radii, sizes, spacing, typography } from '../../../theme/tokens';
 import { useUpdateProfileMutation } from '../../auth/authApi';
 import { deletePhoto, persistPhoto, photoExists, pickPhoto, type PhotoSource } from '../../notes/photoService';
 import { BIO_MAX_LENGTH, profileEdited, selectDisplayName } from '../profileSlice';
 import { editProfileSchema, type EditProfileForm } from '../schemas';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 const AVATAR_SIZE = 112;
 
 export function EditProfileScreen({ navigation }: AppStackScreenProps<'EditProfile'>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const toast = useToast();
   const user = useAppSelector((s) => s.auth.user);
@@ -194,7 +197,7 @@ export function EditProfileScreen({ navigation }: AppStackScreenProps<'EditProfi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   safe: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xs, paddingVertical: spacing.xs },
@@ -224,4 +227,4 @@ const styles = StyleSheet.create({
   readonly: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, padding: spacing.sm, borderRadius: radii.md, backgroundColor: colors.surfaceAlt },
   readonlyText: { ...typography.caption, color: colors.textMuted, flex: 1 },
   strong: { fontWeight: '700', color: colors.text },
-});
+}));

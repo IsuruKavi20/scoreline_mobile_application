@@ -1,8 +1,9 @@
 import { Feather } from '@expo/vector-icons';
 import { forwardRef, useState, type ComponentProps, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { colors, radii, sizes, spacing, typography } from '../theme/tokens';
+import { radii, sizes, spacing, typography } from '../theme/tokens';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
   label: string;
@@ -17,6 +18,8 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   { label, error, icon, secret = false, helper, multiline, ...inputProps },
   ref,
 ) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(secret);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.border;
@@ -70,7 +73,7 @@ export const TextField = forwardRef<ComponentRef<typeof TextInput>, TextFieldPro
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   wrapper: { gap: spacing.xs },
   label: { ...typography.caption, color: colors.text },
   field: {
@@ -90,4 +93,4 @@ const styles = StyleSheet.create({
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   error: { ...typography.caption, color: colors.danger, flex: 1 },
   helper: { ...typography.caption, color: colors.textMuted },
-});
+}));

@@ -18,6 +18,12 @@ import {
   profileReset,
   type ProfileState,
 } from '../features/profile/profileSlice';
+import {
+  onboardingCompleted,
+  themeModeChanged,
+  toPersistedSettings,
+  type SettingsState,
+} from '../features/settings/settingsSlice';
 import { setHapticsEnabled } from '../lib/haptics';
 import { storageKeys, writeJson } from '../lib/storage';
 import { signOut } from './session';
@@ -27,6 +33,7 @@ interface PersistedSlices {
   favourites: FavouritesState;
   notes: NotesState;
   profile: ProfileState;
+  settings: SettingsState;
 }
 
 export const listenerMiddleware = createListenerMiddleware();
@@ -58,6 +65,15 @@ listenerMiddleware.startListening({
     const state = api.getState() as PersistedSlices;
     if (!state.auth.user) return;
     await writeJson(storageKeys.profile(state.auth.user.id), state.profile);
+  },
+});
+
+/** Device settings are not user-scoped: persist them even while signed out. */
+listenerMiddleware.startListening({
+  matcher: isAnyOf(themeModeChanged, onboardingCompleted),
+  effect: async (_action, api) => {
+    const state = api.getState() as PersistedSlices;
+    await writeJson(storageKeys.device, toPersistedSettings(state.settings));
   },
 });
 

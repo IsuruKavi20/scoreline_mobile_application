@@ -1,18 +1,22 @@
 import { Feather } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, radii, spacing, typography } from '../theme/tokens';
+import { radii, spacing, typography } from '../theme/tokens';
+import type { Palette } from '../theme/palettes';
+import { createThemedStyles, useTheme } from '../theme/ThemeProvider';
 
 type Tone = 'info' | 'success' | 'danger';
 
-const TONES: Record<Tone, { bg: string; fg: string; icon: 'info' | 'check-circle' | 'alert-triangle' }> = {
+const tones = (colors: Palette): Record<Tone, { bg: string; fg: string; icon: 'info' | 'check-circle' | 'alert-triangle' }> => ({
   info: { bg: colors.primarySoft, fg: colors.primary, icon: 'info' },
   success: { bg: colors.successSoft, fg: colors.success, icon: 'check-circle' },
   danger: { bg: colors.dangerSoft, fg: colors.danger, icon: 'alert-triangle' },
-};
+});
 
 export function Banner({ tone, message }: { tone: Tone; message: string }) {
-  const t = TONES[tone];
+  const styles = useStyles();
+  const { colors } = useTheme();
+  const t = tones(colors)[tone];
   return (
     <View
       style={[styles.banner, { backgroundColor: t.bg }]}
@@ -25,7 +29,7 @@ export function Banner({ tone, message }: { tone: Tone; message: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(() => ({
   banner: {
     flexDirection: 'row',
     gap: spacing.sm,
@@ -34,4 +38,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   text: { ...typography.caption, fontSize: 14, flex: 1 },
-});
+}));

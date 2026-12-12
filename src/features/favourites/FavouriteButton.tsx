@@ -1,6 +1,6 @@
 import { Feather } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Animated, Pressable } from 'react-native';
 
 import { useToast } from '../../components/Toast';
 import { confirmDestructive } from '../../lib/confirm';
@@ -8,9 +8,10 @@ import { haptics } from '../../lib/haptics';
 import { noteDeleted, selectNote } from '../notes/notesSlice';
 import { deletePhoto } from '../notes/photoService';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { colors, radii, sizes } from '../../theme/tokens';
+import { radii, sizes } from '../../theme/tokens';
 import type { Team } from '../teams/types';
 import { favouriteToggled, selectIsFavourite, toFavourite } from './favouritesSlice';
+import { createThemedStyles, useTheme } from '../../theme/ThemeProvider';
 
 interface FavouriteButtonProps {
   team: Pick<Team, 'id' | 'name' | 'league' | 'badge'>;
@@ -19,6 +20,8 @@ interface FavouriteButtonProps {
 }
 
 export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(selectIsFavourite(team.id));
   const note = useAppSelector(selectNote(team.id));
@@ -95,7 +98,7 @@ export function FavouriteButton({ team, onDark = false }: FavouriteButtonProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(() => ({
   base: {
     width: sizes.touch,
     height: sizes.touch,
@@ -104,4 +107,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
-});
+}));

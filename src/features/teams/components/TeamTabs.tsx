@@ -1,16 +1,18 @@
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Skeleton } from '../../../components/Skeleton';
 import { StateView } from '../../../components/StateView';
-import { colors, radii, spacing, typography } from '../../../theme/tokens';
+import { radii, spacing, typography } from '../../../theme/tokens';
 import type { Player } from '../mapExtras';
 import { useTeamMatchesQuery, useTeamPlayersQuery } from '../sportsApi';
 import { MatchCard } from './MatchCard';
+import { createThemedStyles, useTheme } from '../../../theme/ThemeProvider';
 
 /** "Matches" tab: last result and next fixture. Loads only when the tab is opened. */
 export function MatchesTab({ teamId }: { teamId: string }) {
+  const styles = useStyles();
   const { data, isLoading, isError, refetch } = useTeamMatchesQuery(teamId);
   if (isLoading) {
     return (
@@ -35,6 +37,8 @@ export function MatchesTab({ teamId }: { teamId: string }) {
 }
 
 function PlayerRow({ player }: { player: Player }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const details = [player.nationality, player.age ? `${player.age} yrs` : undefined].filter(Boolean).join(' · ');
   return (
     <View style={styles.player} accessible accessibilityLabel={`${player.name}, ${player.position}${details ? `, ${details}` : ''}`}>
@@ -61,6 +65,7 @@ function PlayerRow({ player }: { player: Player }) {
 
 /** "Squad" tab: players and staff from TheSportsDB. */
 export function SquadTab({ teamId }: { teamId: string }) {
+  const styles = useStyles();
   const { data, isLoading, isError, refetch } = useTeamPlayersQuery(teamId);
   if (isLoading) {
     return (
@@ -85,7 +90,7 @@ export function SquadTab({ teamId }: { teamId: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) => ({
   stack: { gap: spacing.sm },
   list: { backgroundColor: colors.surface, borderRadius: radii.lg, paddingVertical: spacing.xs, borderWidth: 1, borderColor: colors.border },
   caption: { ...typography.caption, color: colors.textMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
@@ -104,4 +109,4 @@ const styles = StyleSheet.create({
   playerName: { ...typography.bodyStrong, color: colors.ink },
   playerMeta: { ...typography.caption, color: colors.textMuted },
   number: { ...typography.subtitle, color: colors.primary },
-});
+}));
