@@ -8,6 +8,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { LoginScreen } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
+import { CompareScreen } from '../features/compare/CompareScreen';
 import { NoteEditorScreen } from '../features/notes/screens/NoteEditorScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
@@ -143,6 +144,11 @@ export function RootNavigator() {
           <AppStack.Screen
             name="NoteEditor"
             component={NoteEditorScreen}
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+          <AppStack.Screen
+            name="Compare"
+            component={CompareScreen}
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
           <AppStack.Screen

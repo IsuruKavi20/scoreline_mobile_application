@@ -54,6 +54,7 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
           onChange={(v) => dispatch(favouriteSortChanged(v))}
           accessibilityLabel="Sort favourites"
         />
+        <View style={styles.pills}>
         <Pressable
           onPress={() => setOnlyWithNotes((v) => !v)}
           accessibilityRole="switch"
@@ -66,6 +67,18 @@ export function FavouritesScreen({ navigation }: FavouritesScreenProps<'Favourit
             With notes{notedIds.size ? ` (${notedIds.size})` : ''}
           </Text>
         </Pressable>
+        {favourites.length >= 2 ? (
+          <Pressable
+            onPress={() => navigation.navigate('Compare')}
+            accessibilityRole="button"
+            accessibilityLabel="Compare two favourites head to head"
+            style={styles.filter}
+          >
+            <Feather name="columns" size={16} color={colors.primary} />
+            <Text style={styles.filterText}>Head to head</Text>
+          </Pressable>
+        ) : null}
+        </View>
       </View>
     ) : undefined;
 
@@ -123,6 +136,7 @@ const useStyles = createThemedStyles((colors) => ({
     alignSelf: 'center',
   },
   controls: { gap: spacing.sm, marginBottom: spacing.xxs },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   filter: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
