@@ -9,6 +9,7 @@ import { LoginScreen } from '../features/auth/screens/LoginScreen';
 import { RegisterScreen } from '../features/auth/screens/RegisterScreen';
 import { FavouritesScreen } from '../features/favourites/screens/FavouritesScreen';
 import { CompareScreen } from '../features/compare/CompareScreen';
+import { OnboardingScreen } from '../features/onboarding/OnboardingScreen';
 import { NoteEditorScreen } from '../features/notes/screens/NoteEditorScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { EditProfileScreen } from '../features/profile/screens/EditProfileScreen';
@@ -124,6 +125,7 @@ export function RootNavigator() {
   const dispatch = useAppDispatch();
   const status = useAppSelector((s) => s.auth.status);
   const settingsReady = useAppSelector((s) => s.settings.hydrated);
+  const onboardingDone = useAppSelector((s) => s.settings.onboardingDone);
   const { colors, isDark } = useTheme();
   const navTheme = useMemo(() => buildNavTheme(colors, isDark), [colors, isDark]);
 
@@ -159,6 +161,8 @@ export function RootNavigator() {
         </AppStack.Navigator>
       ) : (
         <AuthStack.Navigator screenOptions={{ ...noHeader, animation: 'fade' }}>
+          {/* Conditional screen: once onboarding is done it unmounts and Login shows. */}
+          {!onboardingDone ? <AuthStack.Screen name="Onboarding" component={OnboardingScreen} /> : null}
           <AuthStack.Screen name="Login" component={LoginScreen} />
           <AuthStack.Screen name="Register" component={RegisterScreen} options={{ animation: 'slide_from_right' }} />
         </AuthStack.Navigator>
