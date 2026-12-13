@@ -1,29 +1,36 @@
 # AI Usage
 
-AI tool used: **Claude (Claude Code)**, used as a pair-programmer. I reviewed, ran and tested every file before committing it.
+AI tool used: **Claude (Claude Code)**. I used it as a coding assistant alongside my own work. The sections below show which parts I did myself and which parts the AI helped with.
 
-## What AI was used for
+## What I did myself
 
-- **Planning.** Turning the assignment brief into a feature-by-feature plan: folder structure, navigation tree, slice design and commit order.
-- **Research.** Checking the Expo SDK 58 docs for `expo-secure-store`, `expo-image-picker` (the new `mediaTypes: ['images']` array form) and the new `File` / `Directory` API in `expo-file-system`, plus the ESLint flat config and `jest-expo` setup.
-- **Boilerplate.** First drafts of the shared UI components, the RTK Query API definitions and the Zod schemas.
-- **Tests.** Suggesting test cases for the reducers, schemas, sanitiser and session thunks.
-- **Documentation.** Drafting the README structure.
+- Chose the app idea (sports teams with personal notes and photos) and decided which features to include from the assignment brief.
+- Ran the app on my device / emulator, tested each screen, and reported bugs and problems back to the AI to fix.
+- Reviewed the generated code and asked for changes when something did not match what I wanted.
+- Decided on the final look and behaviour of the app (screens, navigation flow, what to keep or remove).
+- Edited parts of the code by hand when I wanted small changes or fixes.
 
-## Cases where I corrected or changed the AI output
+## What the AI helped with
 
-1. **The TheSportsDB API key.** The first draft used the well-known free key `3`. When I tested the endpoint with `curl`, it returned *"The old '3' Free Sports API key is permanently disabled, please use the new test key 123"*. I changed the base URL to key `123` and noted in the README that this key returns at most 10 teams per league. That limit is why I used league chips rather than infinite scroll.
+- **Planning:** turning the brief into a feature list, folder structure, navigation tree and commit order.
+- **Research:** checking the Expo SDK 58 docs (`expo-secure-store`, `expo-image-picker`, `expo-file-system`), the ESLint flat config and the `jest-expo` setup.
+- **Code:** much of the first versions of the screens, shared UI components, Redux slices, RTK Query API and Zod schemas.
+- **Tests:** writing unit and component tests for reducers, schemas and the session logic.
+- **Documentation:** drafting the README and this file.
 
-2. **Refs read during render.** The draft created animation values with `useRef(new Animated.Value(1)).current`. ESLint (`react-hooks/refs`) flagged this as reading a ref during render. I replaced it with `useState(() => new Animated.Value(1))`, which creates the value once and is allowed during render.
+## Problems found and fixed during development
 
-3. **Typing the dispatch helper.** A helper that loaded the favourites and notes took a loosely typed `dispatch: (a: unknown) => unknown` parameter. That did not type-check against `ThunkDispatch`. I changed it to return the actions so the thunk dispatches them itself (`loadUserData`), which also makes it easier to test.
+These came up while testing, and the code was changed to fix them:
 
-4. **Jest with ESM packages.** The suggested `transformIgnorePatterns` from the Expo docs did not cover `immer` and `@reduxjs/toolkit`, which ship ESM. I added them to the pattern. React Native Testing Library v14 also made `render` and `fireEvent` async, so I updated the component tests to `await` them.
+1. **API key:** the free TheSportsDB key `3` was disabled, so the app was switched to the test key `123`. That key returns at most 10 teams per league, which is why league chips are used instead of infinite scroll.
+2. **Lint error with animation refs:** `useRef(new Animated.Value(1)).current` was flagged by ESLint, so it was replaced with `useState(() => new Animated.Value(1))`.
+3. **Jest with ESM packages:** `immer` and `@reduxjs/toolkit` had to be added to `transformIgnorePatterns`, and the tests were updated for the async `render` in React Native Testing Library v14.
+4. **Deleting a favourite left its note behind:** a confirmation dialog was added, and the note and photo are now deleted together.
+5. **Theme reset on sign-out:** the theme and "onboarding seen" settings were moved into a separate device-level slice so they stay after logout.
+6. **Reanimated crashed the tests:** the official mock was replaced with a small custom mock in `jest.setup.ts`.
 
-5. **Deleting a favourite that has a note.** At first, removing a favourite left its note and photo behind in storage. I added a confirmation dialog: "Your note and photo will also be deleted". On confirm, both the note and the photo file are removed, and file deletion is limited to the app's own notes folder.
+## Reflection
 
-6. **Where the theme choice is stored.** The first plan put `themeMode` in the per-user profile slice. That slice is reset on sign-out, so the login screen would jump back to the system theme and onboarding would show again. I moved theme and the "onboarding seen" flag into a separate device-level `settings` slice with its own storage key.
+The AI made the work much faster, especially for setup, boilerplate and tests. But the code still had to be run and checked, and several problems above only showed up when the app was tested.
 
-7. **Reanimated under Jest.** The suggested fix was the package's own `react-native-reanimated/mock`. With Reanimated 4 that mock still starts the native worklets module and crashed the test run. I replaced it with a small hand-written mock in `jest.setup.ts` that covers only the APIs the app uses. In the browser preview, Reanimated also threw "used without a Babel plugin" until I restarted Metro with `--clear`, because the dev server had been started before the package was installed.
-
-8. **Typed themed styles.** My first `createThemedStyles` signature let TypeScript widen values such as `flexDirection: 'row'` to `string`, which produced dozens of type errors. Constraining the factory's return type to a record of `ViewStyle | TextStyle | ImageStyle` restored the literal types.
+Through this project I learned how a React Native app is structured: navigation, Redux state, secure storage and API calls. I also learned that AI-generated code always has to be tested, because several bugs only appeared when I ran the app.
