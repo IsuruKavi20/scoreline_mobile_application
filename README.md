@@ -21,9 +21,13 @@ Scoreline lets you sign in, browse football, basketball and American-football te
 
 ## Screenshots
 
-| Login | Home | Details | Favourites | Note & photo (twist) |
-|---|---|---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Favourites](docs/screenshots/favourites.png) | ![Note editor](docs/screenshots/note.png) |
+| Login | Home | Team matches | Team squad |
+|---|---|---|---|
+| <img src="docs/screenshots/login.jpg" width="200" /> | <img src="docs/screenshots/home.jpg" width="200" /> | <img src="docs/screenshots/details.jpg" width="200" /> | <img src="docs/screenshots/squad.jpg" width="200" /> |
+
+| Favourites | Note & photo (twist) | Profile | Edit profile |
+|---|---|---|---|
+| <img src="docs/screenshots/favourites.jpg" width="200" /> | <img src="docs/screenshots/note.jpg" width="200" /> | <img src="docs/screenshots/profile.jpg" width="200" /> | <img src="docs/screenshots/edit-profile.jpg" width="200" /> |
 
 ## Setup
 
