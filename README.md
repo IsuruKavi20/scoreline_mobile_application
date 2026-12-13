@@ -19,6 +19,12 @@ Scoreline lets you sign in, browse football, basketball and American-football te
   - **Clear my data** on this device
   - Sign out
 
+## Demo video
+
+[Watch the demo video (docs/demo.mp4)](docs/demo.mp4)
+
+GitHub repository: <https://github.com/IsuruKavi20/scoreline_mobile_application>
+
 ## Screenshots
 
 | Login | Home | Team matches | Team squad |
